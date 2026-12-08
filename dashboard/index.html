@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAL Chart — live</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#131722; --muted:#787b86; --line:#e0e3eb; --soft:#f0f3fa;
+    --panel:#ffffff; --accent:#2962ff; --hover:#f0f3fa; --danger:#f23645;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--fg);overflow:hidden}
+  button{font:inherit;color:inherit}
+
+  #top{height:38px;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid var(--line)}
+  .logo{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#fff;font-weight:700;
+        display:flex;align-items:center;justify-content:center;font-size:12px;margin-right:6px}
+  .tb{border:0;background:none;padding:6px 8px;border-radius:4px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .tb:hover{background:var(--hover)}
+  .tb.on{color:var(--accent);font-weight:600}
+  .sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+  #symBtn{font-weight:700}
+  .spacer{flex:1}
+  #stamp{color:var(--muted);font-size:12px;white-space:nowrap;padding:0 6px}
+  .ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+
+  #work{position:absolute;top:38px;left:0;right:0;bottom:0;display:flex}
+  #chartWrap{flex:1;min-width:0;position:relative}
+  #chart{position:absolute;inset:0}
+  #ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+  #legend{position:absolute;left:8px;top:6px;z-index:7;pointer-events:none;max-width:70%}
+  #ohlc{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ohlc b{font-weight:600}
+  #ohlc .v{margin-right:8px}
+  .up{color:#089981}.dn{color:#f23645}
+  #indList{margin-top:4px}
+  .ind{display:flex;align-items:center;gap:2px;height:22px;padding:0 4px;margin-left:-4px;border-radius:4px;
+       pointer-events:auto;width:max-content;cursor:default;border:1px solid transparent;background:rgba(255,255,255,.7)}
+  .ind:hover{background:rgba(255,255,255,.92);border-color:var(--line)}
+  .ind .nm{padding-right:6px}
+  .ind.hid .nm{color:var(--muted)}
+  .ind .act{display:flex;gap:1px;max-width:0;overflow:hidden;opacity:0}
+  .ind:hover .act,.ind:focus-within .act{max-width:none;opacity:1}
+  .ib{border:0;background:none;width:22px;height:20px;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#50535e}
+  .ib:hover{background:var(--soft)}
+  .ib .ico{width:15px;height:15px}
+  #collapse{pointer-events:auto;margin-top:2px}
+  .ltg{pointer-events:auto;border:1px solid var(--line);background:rgba(255,255,255,.92);border-radius:4px;
+       font-size:11px;color:var(--muted);padding:1px 7px;cursor:pointer;margin:2px 0 2px -4px}
+  .ltg:hover{color:var(--fg);background:#fff}
+
+  #fibTable{position:absolute;right:70px;top:6px;z-index:7;background:rgba(255,255,255,.95);border:1px solid var(--line);
+            border-radius:4px;font-size:11px;display:none}
+  #fibTable table{border-collapse:collapse}
+  #fibTable th{font-weight:600;text-align:left;padding:3px 7px;border-bottom:1px solid var(--line)}
+  #fibTable td{padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+  .tag{border-radius:3px;padding:0 4px}
+  .tag.zone{background:#e3f2fd;color:#1565c0}
+  .tag.wait{background:#fdecef;color:#c2185b}
+  .tag.go{background:#e8f5e9;color:#2e7d32}
+  .tag.fix{background:#fff3e0;color:#e65100}
+
+  #vpan{position:absolute;right:68px;bottom:34px;z-index:7;display:flex;gap:2px}
+  #vpan button{border:1px solid var(--line);background:#fff;border-radius:4px;width:26px;height:24px;cursor:pointer;font-size:12px}
+  #vpan button.on{color:var(--accent);border-color:var(--accent)}
+
+  #rail{width:44px;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:4px}
+  #rail .tb{width:34px;height:34px;justify-content:center;padding:0}
+  #side{width:280px;border-left:1px solid var(--line);overflow-y:auto;display:none;padding:10px}
+  #side.open{display:block}
+  .card{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px}
+  .card.off{opacity:.45}
+  .card-top{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .card-top small{color:var(--muted);font-size:11px;margin-left:auto;text-align:right}
+  .rowline{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin-top:3px}
+  .rowline i{font-style:normal;font-size:11px}
+  .warn{color:#c62828;font-size:11px;margin-top:4px}
+  .hint{color:var(--muted);font-size:11px;margin:4px 0 10px}
+  h4{margin:4px 0 8px;font-size:13px}
+
+  .back{position:fixed;inset:0;background:rgba(19,23,34,.35);z-index:50;display:none;align-items:center;justify-content:center}
+  .back.open{display:flex}
+  .modal{background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.2);width:min(520px,94vw);max-height:86vh;display:flex;flex-direction:column}
+  .mh{display:flex;align-items:center;padding:16px 18px 8px;font-size:18px;font-weight:600}
+  .mh .x{margin-left:auto}
+  .mb{padding:4px 18px 12px;overflow-y:auto}
+  .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 14px;cursor:pointer}
+  .btn.pri{background:#131722;border-color:#131722;color:#fff}
+  #indSearch{width:100%;border:1px solid var(--accent);border-radius:6px;padding:8px 10px;font:inherit;outline:none;margin-bottom:8px}
+  .cap{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 4px}
+  .li{padding:8px 6px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .li:hover{background:var(--hover)}
+  .li small{color:var(--muted);margin-left:auto}
+  .li.added .nm::after{content:" ✓";color:var(--accent)}
+  .row{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .row label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .row select{margin-left:auto;min-width:200px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);border-radius:4px;padding:3px 9px;cursor:pointer;user-select:none}
+  .chip.on{border-color:var(--accent);color:var(--accent);background:#eef3ff}
+  input[type=checkbox]{accent-color:#131722;width:15px;height:15px;margin:0}
+  #symMenu{position:absolute;top:36px;left:36px;z-index:40;background:#fff;border:1px solid var(--line);border-radius:6px;
+           box-shadow:0 6px 20px rgba(0,0,0,.12);display:none;min-width:160px;padding:4px}
+  #symMenu.open{display:block}
+  #symMenu .li{padding:6px 10px}
+  @media (max-width:820px){ #fibTable{top:auto;bottom:64px;left:8px;right:auto} #side.open{position:absolute;right:44px;top:0;bottom:0;background:#fff;z-index:20} .tb .txt{display:none} }
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="logo">D</div>
+  <button class="tb" id="symBtn" aria-label="Символ" title="Символ">—</button>
+  <div class="sep"></div>
+  <div id="tfs" style="display:flex"></div>
+  <div class="sep"></div>
+  <button class="tb" id="indBtn" aria-label="Индикаторы" title="Индикаторы">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/><path d="M3 21h18"/></svg>
+    <span class="txt">Индикаторы</span></button>
+  <div class="spacer"></div>
+  <div id="stamp" aria-live="polite"></div>
+</div>
+<div id="symMenu"></div>
+
+<div id="work">
+  <div id="chartWrap">
+    <div id="chart"></div>
+    <canvas id="ov"></canvas>
+    <div id="legend">
+      <div id="ohlc"></div>
+      <div id="indList"></div>
+    </div>
+    <div id="fibTable"></div>
+    <div id="vpan">
+      <button id="upBtn" title="Сдвиг вверх" aria-label="Сдвиг вверх">↑</button>
+      <button id="downBtn" title="Сдвиг вниз" aria-label="Сдвиг вниз">↓</button>
+      <button id="autoBtn" class="on" title="Авто-масштаб по цене" aria-label="Авто-масштаб по цене">A</button>
+    </div>
+  </div>
+  <div id="side">
+    <h4>Уровни DAL</h4>
+    <div class="hint">Профиль объёма, зона стоимости <span id="cfgVa">—</span> %, <span id="cfgRows">—</span> корзин, периоды по UTC.</div>
+    <div id="cards"></div>
+    <h4 style="margin-top:14px">FibDiv</h4>
+    <div id="fibCards"></div>
+    <div class="hint">Shift + колесо или Shift + перетаскивание — двигать график по вертикали.</div>
+  </div>
+  <div id="rail">
+    <button class="tb" id="sideBtn" title="Панель уровней" aria-label="Панель уровней" aria-pressed="false">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+  </div>
+</div>
+
+<div class="back" id="indModal"><div class="modal" role="dialog" aria-modal="true" aria-label="Индикаторы">
+  <div class="mh">Индикаторы<button class="ib x" data-close>✕</button></div>
+  <div class="mb">
+    <input id="indSearch" placeholder="Поиск" autocomplete="off">
+    <div class="cap">Название</div>
+    <div id="indCatalog"></div>
+  </div>
+</div></div>
+
+<div class="back" id="setModal"><div class="modal" role="dialog" aria-modal="true" aria-label="Настройки индикатора">
+  <div class="mh"><span id="setTitle"></span><button class="ib x" data-close>✕</button></div>
+  <div class="mb" id="setBody"></div>
+  <div class="mf"><button class="btn" id="setReset" title="сбрасывает поля в окне; применится после Ок">По умолчанию</button><span class="spacer"></span>
+    <button class="btn" data-close>Отмена</button><button class="btn pri" id="setOk">Ок</button></div>
+</div></div>
+
+<script src="lightweight-charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

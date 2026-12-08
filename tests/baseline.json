@@ -1,0 +1,26 @@
+{
+ "metrics": {
+  "fib_ref_16.09 BTC": 0.0,
+  "fib_ref_15.10 BTC": 0.002,
+  "fib_ref_20.11 ETH 15m": 0.062,
+  "fib_ref_27.11 BTC 1h": 0.107,
+  "fib_ref_27.11 ETH 4h": 0.119,
+  "fib_grids_le_0.5pct": 26,
+  "fib_grids_shown_le_0.5pct": 23,
+  "fib_grids_shown_le_0.1pct": 16,
+  "fvg_match_pct": 90.8,
+  "struct_k2_found_pct": 87.0,
+  "struct_k2_label_pct": 87.6,
+  "blocks_D_recall_pct": 90.9,
+  "poi_4h_recall_pct": 55.6,
+  "poi_4h_precision_pct": 32.9,
+  "poi_htf_lesson_hits": 3,
+  "poi_v2_lesson_hits": 6,
+  "struct33_lesson_hits": 9
+ },
+ "tol": {
+  "fib_ref_": 0.05,
+  "pct": 2.0,
+  "count": 1
+ }
+}

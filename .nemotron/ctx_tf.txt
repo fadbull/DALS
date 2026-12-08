@@ -1,0 +1,84 @@
+=== dal_levels.py (lines 60-65)
+
+# Таймфреймы графика: подпись -> минут
+CHART_TFS = [("5m", 5), ("15m", 15), ("1h", 60), ("4h", 240), ("1D", 1440)]
+# сколько баров каждого ТФ класть в HTML
+TF_BARS = {5: 900, 15: 900, 60: 800, 240: 400, 1440: 400}
+
+=== dal_live.py last_tf_bar
+def last_tf_bar(k: np.ndarray, minutes: int) -> dict | None:
+    """Последняя свеча ТФ из минуток (только хвост — дёшево)."""
+    if not len(k):
+        return None
+    step = minutes * 60_000
+    b = int(k[-1, 0]) // step * step
+    i = int(np.searchsorted(k[:, 0], b, "left"))
+    r = k[i:]
+    return {"time": b // 1000, "open": float(r[0, 1]), "high": float(r[:, 2].max()),
+            "low": float(r[:, 3].min()), "close": float(r[-1, 4]), "volume": float(r[:, 5].sum())}
+
+=== dal_server.py rebuild_candles + refresh_markup fragment
+DAILY_MIN = 1440
+
+
+def rebuild_candles(sym: str) -> dict:
+    k = BARS[sym]
+    out = {str(m): resample(k, m, TF_BARS[m]) for _, m in CHART_TFS if m != DAILY_MIN}
+    out[str(DAILY_MIN)] = STATE["symbols"].get(sym, {}).get("candles", {}).get(str(DAILY_MIN)) or []
+    return out
+        for f in FAMILIES:
+            levels[f]["span"] = span_label(levels[f]["from"], levels[f]["to"])
+        daily = fetch_daily(sym, TF_BARS[1440])
+        tools = {}
+        if build_tools is not None:
+            try:
+                tools = build_tools(k, now, daily, fetch_klines(sym, "240", 1000),
+                                    fetch_klines(sym, "D", 1000), fetch_klines(sym, "W", 400))
+            except Exception as exc:                        # noqa: BLE001
+                log(f"[{sym}] разметка не построена: {exc}")
+        meta = META[sym]
+        with LOCK:
+            prev = STATE["symbols"].get(sym, {})
+            candles = prev.get("candles") or rebuild_candles(sym)
+            if daily:
+                candles["1440"] = daily
+            STATE["symbols"][sym] = {
+                "label": sym.replace("USDT", "") + "USDT.P",
+=== dal_tools.py build_tools fragments
+288:def build_tools(k: np.ndarray, now_ms: int, daily: list[dict] | None = None,
+289-                h4: np.ndarray | None = None, d_long: np.ndarray | None = None,
+290-                w_long: np.ndarray | None = None) -> dict:
+291-    """
+325:    c5 = resample_ohlc(k, 5)
+1:                w_long: np.ndarray | None = None) -> dict:
+290:                w_long: np.ndarray | None = None) -> dict:
+349:    def closed(a, step_ms):
+354:    poi = build_poi({"1W": closed(w_long, 7 * 86_400_000), "1D": d_poi,
+    # при свинге 5 находится лишь 59 %. Крупная структура (свинг 5) — опцией.
+    structure, structure5 = {}, {}
+    for key, cc in (("5", c5), ("15", c15), ("60", c1h), ("240", c4h), ("1440", c1d)):
+        for dst, kk, ki in ((structure, 2, 1), (structure5, 5, 2)):
+            try:
+                dst[key] = build_structure(cc[-1500:], k=kk, k_int=ki)
+            except Exception as exc:                       # noqa: BLE001
+                dst[key] = {"error": str(exc)}
+    blocks = build_blocks({"5m": c5, "15m": c15, "1h": c1h, "4h": c4h, "1D": c1d}, last)
+    liquidity = {}
+    for key, cc in (("5", c5), ("15", c15), ("60", c1h), ("240", c4h), ("1440", c1d)):
+        try:
+            liquidity[key] = build_liquidity(cc)
+        except Exception as exc:                           # noqa: BLE001
+            liquidity[key] = {"error": str(exc)}
+=== tests/snapshot_at.py fragment
+            levels[f]["span"] = span_label(levels[f]["from"], levels[f]["to"])
+        candles = {str(mm): resample(k, mm, TF_BARS[mm]) for _, mm in CHART_TFS if mm != 1440}
+        candles["1440"] = daily
+        tick = 0.1 if sym.startswith("BTC") else 0.01
+24:def cache_tf(sym, tf):
+61:                    "tools": build_tools(k, now, daily, h4_at(sym, now), cache_tf(sym, "D"), cache_tf(sym, "W")), "candles": candles}
+=== dashboard/app.js fragments
+const TFLIST = [["5м","5"],["15м","15"],["1ч","60"],["4ч","240"],["Д","1440"]];
+    const ladder = ['5m','15m','1h','4h','1D'], base = {'5':0,'15':1,'60':2,'240':3,'1440':4}[state.tf] || 0;
+const TF_NAME = {'5':'5м', '15':'15м', '60':'1ч', '240':'4ч', '1440':'Д'};
+=== tests/ui_test.py all_symbols_and_tfs
+697:        for tf in ("5", "15", "60", "240", "1440"):

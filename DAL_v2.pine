@@ -1,0 +1,364 @@
+//@version=6
+// ═══════════════════════════════════════════════════════════════════════════════
+//  DAL v2.1 — Dynamic Algorithmic Levels  (реконструкция)
+// ═══════════════════════════════════════════════════════════════════════════════
+//  РАСШИФРОВКА АЛГОРИТМА
+//  (получена сверкой ~40 скриншотов TradingView с реальной историей Bybit
+//   BTCUSDT.P за сентябрь–октябрь 2026)
+//
+//  Все шесть семейств — это ОБЫЧНЫЙ ПРОФИЛЬ ОБЪЁМА (Volume Profile),
+//  посчитанный на разных календарных периодах по UTC:
+//
+//    tW     — ТЕКУЩАЯ неделя, развивающийся профиль (Пн 00:00 UTC → сейчас)
+//    XWv    — прошлая ЗАКРЫТАЯ неделя            (неделя −1)
+//    pXWv   — неделя −2
+//    2pXWv  — неделя −3
+//    XDv    — прошлый ЗАКРЫТЫЙ день              (день −1, 00:00–24:00 UTC)
+//    eXDv   — день −2
+//
+//  Каждое семейство даёт три линии:
+//    VAH (фиолетовый) — верх зоны стоимости
+//    POC (красный)    — цена максимального объёма
+//    VAL (чёрный)     — низ зоны стоимости
+//
+// ───────────────────────────────────────────────────────────────────────────────
+//  ЧТО НОВОГО В v2.1
+//    • Профиль строится не по барам графика, а по МЛАДШЕМУ ТАЙМФРЕЙМУ
+//      (request.security_lower_tf). Точность перестала зависеть от ТФ графика:
+//      на 15m/60m/240m она теперь такая же, как была бы на 5-минутном графике.
+//    • Контроль полноты данных: если истории не хватает на весь период,
+//      уровень НЕ рисуется (раньше молча считался по обрезанным данным).
+//    • Диагностическая таблица: глубина буфера и статус каждого семейства.
+//
+//  ⚠ ВАЖНО ПРО ТАРИФ TradingView
+//    Free (Basic) отдаёт скрипту ~5 000 баров графика. Отсюда:
+//        5m   →  17 дней истории  → НЕ ХВАТАЕТ (нужно ≥29). 2pXWv/pXWv работать
+//                                    не будут ни при каких настройках.
+//        15m  →  52 дня           → OK  ← рекомендуется
+//        30m  → 104 дня           → OK
+//        60m  → 208 дней          → OK
+//        240m → 833 дня           → OK
+//    На платных тарифах (10–20 тыс. баров) корректно работает и 5m.
+//
+//  ТОЧНОСТЬ (сверка один-к-одному, 285 замеров по скриншотам):
+//    медиана ≈ 15 $, средняя ≈ 27 $, p90 ≈ 69 $ при цене ~80 000 (т.е. ~0.03 %).
+//    Точнее всего POC, слабее всего tW (развивающаяся неделя).
+// ═══════════════════════════════════════════════════════════════════════════════
+
+indicator("DAL v2.1 — Dynamic Algorithmic Levels", "DAL v2.1", overlay = true,
+     max_lines_count = 50, max_labels_count = 50)
+
+// ──────────────────────────────── INPUTS ──────────────────────────────────────
+gC = "⚙️ Расчёт профиля"
+ltfIn   = input.string("5", "ТФ расчёта профиля (младший)", options = ["1", "2", "3", "5", "10", "15", "30"], group = gC,
+     tooltip = "Данные для профиля берутся с этого таймфрейма независимо от ТФ графика.\n" +
+               "5 — оптимум: точность ~27 $, нагрузка небольшая.\n" +
+               "1 — чуть точнее (~23 $), но в 5 раз больше данных и риск упереться в лимит интрабаров.\n" +
+               "Если выбранный ТФ не ниже ТФ графика — используется 1m.")
+rowsIn  = input.int(150, "Строк в профиле (rows)", minval = 20, maxval = 400, group = gC,
+     tooltip = "Диапазон периода делится на N ценовых корзин. Подобранный оптимум: 100–200.")
+vaPct   = input.float(72, "Value Area, %", minval = 50, maxval = 95, step = 0.5, group = gC,
+     tooltip = "Доля объёма в зоне стоимости.\n72 % — лучшее совпадение с оригиналом.\n70 % — классическое значение.")
+bndConv = input.string("центр корзины", "Граница VAH/VAL", options = ["центр корзины", "край корзины"], group = gC,
+     tooltip = "Как брать VAH/VAL: по центру крайней корзины зоны (лучше совпадает) или по её внешнему краю.")
+tzIn    = input.string("UTC", "Часовой пояс периодов", options = ["UTC", "Exchange"], group = gC,
+     tooltip = "Подтверждено подбором: оригинал использует UTC, неделя начинается в понедельник 00:00 UTC.")
+bufDays = input.int(31, "Глубина буфера, дней", minval = 26, maxval = 60, group = gC,
+     tooltip = "Нужны 3 закрытые недели + текущая. Максимум требуется 28 дней (если сегодня воскресенье).")
+maxElem = input.int(60000, "Лимит элементов буфера", minval = 10000, maxval = 100000, group = gC,
+     tooltip = "Страховка от перегрузки. При ТФ расчёта 5m нужно ~9 000, при 1m ~46 000.")
+hideBad = input.bool(true, "Скрывать уровни с неполными данными", group = gC,
+     tooltip = "ВКЛ (рекомендуется): если истории не хватает на весь период, уровень не рисуется.\n" +
+               "ВЫКЛ: рисуется по тем данным, что есть — значения будут неверными.")
+
+gS = "📊 Семейства уровней"
+sh_tW   = input.bool(true, "tW — текущая неделя",           group = gS)
+sh_XWv  = input.bool(true, "XWv — прошлая закрытая неделя", group = gS)
+sh_pXWv = input.bool(true, "pXWv — неделя −2",              group = gS)
+sh_2pX  = input.bool(true, "2pXWv — неделя −3",             group = gS)
+sh_XDv  = input.bool(true, "XDv — прошлый день",            group = gS)
+sh_eXDv = input.bool(true, "eXDv — день −2",                group = gS)
+
+gL = "📈 Линии"
+shVAH = input.bool(true, "VAH", inline = "ln", group = gL)
+shPOC = input.bool(true, "POC", inline = "ln", group = gL)
+shVAL = input.bool(true, "VAL", inline = "ln", group = gL)
+
+gV = "🎨 Оформление"
+cVAH    = input.color(#8800CC, "VAH", inline = "c", group = gV)
+cPOC    = input.color(#CC0000, "POC", inline = "c", group = gV)
+cVAL    = input.color(#000000, "VAL", inline = "c", group = gV)
+lw      = input.int(1, "Толщина", minval = 1, maxval = 4, group = gV)
+styleIn = input.string("solid", "Стиль", options = ["solid", "dashed", "dotted"], group = gV)
+extIn   = input.string("right", "Продление", options = ["right", "both"], group = gV)
+showLbl = input.bool(true,  "Подписи", group = gV)
+lblOff  = input.int(14, "Отступ подписи (баров)", minval = 0, maxval = 120, group = gV)
+showNum = input.bool(false, "Цену в подписи", group = gV)
+showTbl = input.bool(true,  "Диагностическая таблица", group = gV)
+
+// ───────────────────── ДАННЫЕ С МЛАДШЕГО ТАЙМФРЕЙМА ───────────────────────────
+// request.* обязан вызываться безусловно, на каждом баре.
+chartSec = timeframe.in_seconds(timeframe.period)
+wantSec  = timeframe.in_seconds(ltfIn)
+effLtf   = wantSec < chartSec ? ltfIn : "1"
+useLTF   = wantSec < chartSec
+
+[ltfH, ltfL, ltfV] = request.security_lower_tf(syminfo.tickerid, effLtf, [high, low, volume])
+
+// ──────────────────────────────── BUFFER ──────────────────────────────────────
+var array<int>   aT = array.new<int>()
+var array<float> aH = array.new<float>()
+var array<float> aL = array.new<float>()
+var array<float> aV = array.new<float>()
+var int lastIdx   = -1
+var int lastCount = 0     // сколько элементов добавил последний бар графика
+var int nLtfBars  = 0     // сколько баров графика получили интрабары
+var int nFallbk   = 0     // сколько пришлось считать по бару графика
+
+keepMs = bufDays * 86400000
+
+pushOne(int t, float h, float l, float v) =>
+    array.push(aT, t)
+    array.push(aH, h)
+    array.push(aL, l)
+    array.push(aV, na(v) ? 0.0 : math.max(v, 0.0))
+
+if not na(high) and not na(low)
+    bool isNewBar = bar_index != lastIdx
+    if not isNewBar
+        // бар графика пересчитывается в реальном времени —
+        // снимаем то, что он добавил в прошлый раз, и кладём заново
+        for j = 1 to lastCount
+            if array.size(aT) > 0
+                array.pop(aT), array.pop(aH), array.pop(aL), array.pop(aV)
+    lastIdx := bar_index
+    int n = array.size(ltfH)
+    if useLTF and n > 0
+        nLtfBars  += isNewBar ? 1 : 0
+        lastCount := n
+        for i = 0 to n - 1
+            pushOne(time, array.get(ltfH, i), array.get(ltfL, i), array.get(ltfV, i))
+    else
+        // интрабары недоступны (слишком старый бар / ТФ не ниже) — берём бар графика
+        nFallbk   += isNewBar ? 1 : 0
+        lastCount := 1
+        pushOne(time, high, low, volume)
+    // обрезка по времени и по размеру
+    while array.size(aT) > 1 and (time - array.get(aT, 0)) > keepMs
+        array.shift(aT), array.shift(aH), array.shift(aL), array.shift(aV)
+    while array.size(aT) > maxElem
+        array.shift(aT), array.shift(aH), array.shift(aL), array.shift(aV)
+
+// ──────────────────────── ГРАНИЦЫ ПЕРИОДОВ (UTC) ──────────────────────────────
+TZ        = tzIn == "UTC" ? "UTC" : syminfo.timezone
+DAYMS     = 86400000
+WEEKMS    = 7 * DAYMS
+dayStart  = timestamp(TZ, year(time, TZ), month(time, TZ), dayofmonth(time, TZ), 0, 0, 0)
+dow       = dayofweek(time, TZ)                           // 1 = Sun … 7 = Sat
+fromMon   = dow == dayofweek.sunday ? 6 : dow - 2         // Mon → 0
+weekStart = dayStart - fromMon * DAYMS
+
+// ────────────────────────── BINARY SEARCH HELPER ──────────────────────────────
+lowerBound(int t) =>
+    int lo = 0
+    int hi = array.size(aT)
+    while lo < hi
+        int mid = int((lo + hi) / 2)
+        if array.get(aT, mid) < t
+            lo := mid + 1
+        else
+            hi := mid
+    lo
+
+// ───────────────────────────── VOLUME PROFILE ─────────────────────────────────
+// Классика: объём каждого бара равномерно распределяется по его диапазону [low, high].
+calcVP(int t0, int t1) =>
+    float poc = na
+    float vah = na
+    float val = na
+    int i0 = lowerBound(t0)
+    int i1 = lowerBound(t1) - 1
+    if i1 >= i0 + 2
+        float top = array.get(aH, i0)
+        float bot = array.get(aL, i0)
+        for i = i0 to i1
+            top := math.max(top, array.get(aH, i))
+            bot := math.min(bot, array.get(aL, i))
+        float span = top - bot
+        if span > 0
+            int   rows = rowsIn
+            float step = span / rows
+            array<float> hist = array.new<float>(rows, 0.0)
+            for i = i0 to i1
+                float bh = array.get(aH, i)
+                float bl = array.get(aL, i)
+                float bv = array.get(aV, i)
+                if bv > 0
+                    int kl = math.max(0, math.min(rows - 1, int((bl - bot) / step)))
+                    int kh = math.max(0, math.min(rows - 1, int((bh - bot) / step)))
+                    if kl == kh
+                        array.set(hist, kl, array.get(hist, kl) + bv)
+                    else
+                        float rng = bh - bl
+                        for k = kl to kh
+                            float eLo = bot + step * k
+                            float ov  = math.min(bh, eLo + step) - math.max(bl, eLo)
+                            if ov > 0
+                                array.set(hist, k, array.get(hist, k) + bv * ov / rng)
+            // POC
+            int   kp  = 0
+            float mx  = -1.0
+            float tot = 0.0
+            for k = 0 to rows - 1
+                float hv = array.get(hist, k)
+                tot += hv
+                if hv > mx
+                    mx := hv
+                    kp := k
+            poc := bot + step * (kp + 0.5)
+            // Value Area — расширяем от POC в сторону большего соседнего объёма
+            float tgt = tot * vaPct / 100.0
+            int   lo  = kp
+            int   hi  = kp
+            float cum = array.get(hist, kp)
+            while cum < tgt
+                float gl = lo > 0        ? array.get(hist, lo - 1) : -1.0
+                float gh = hi < rows - 1 ? array.get(hist, hi + 1) : -1.0
+                if gl < 0 and gh < 0
+                    break
+                if gh >= gl
+                    hi += 1
+                    cum += array.get(hist, hi)
+                else
+                    lo -= 1
+                    cum += array.get(hist, lo)
+            float pad = bndConv == "центр корзины" ? 0.5 : 1.0
+            vah := bot + step * (hi + pad)
+            val := bot + step * (lo + 1.0 - pad)
+    [poc, vah, val]
+
+// ──────────────────────────────── COMPUTE ─────────────────────────────────────
+var array<float> P  = array.new<float>(18, na)   // значения
+var array<bool>  OK = array.new<bool>(6, false)  // хватило ли данных на период
+
+setFam(int idx, int t0, int t1, int bufStart) =>
+    bool ok = bufStart <= t0
+    [p, a, v] = calcVP(t0, t1)
+    bool good = ok and not na(p)
+    array.set(OK, idx, good)
+    array.set(P, idx * 3,     good or not hideBad ? p : na)
+    array.set(P, idx * 3 + 1, good or not hideBad ? a : na)
+    array.set(P, idx * 3 + 2, good or not hideBad ? v : na)
+
+if barstate.islast and array.size(aT) > 0
+    int bufStart = array.get(aT, 0)
+    setFam(0, weekStart,                time + 1,                bufStart)
+    setFam(1, weekStart - WEEKMS,       weekStart,               bufStart)
+    setFam(2, weekStart - 2 * WEEKMS,   weekStart - WEEKMS,      bufStart)
+    setFam(3, weekStart - 3 * WEEKMS,   weekStart - 2 * WEEKMS,  bufStart)
+    setFam(4, dayStart  - DAYMS,        dayStart,                bufStart)
+    setFam(5, dayStart  - 2 * DAYMS,    dayStart - DAYMS,        bufStart)
+
+// ──────────────────────────────── DRAWING ─────────────────────────────────────
+lnStyle = styleIn == "dashed" ? line.style_dashed : styleIn == "dotted" ? line.style_dotted : line.style_solid
+lnExt   = extIn == "both" ? extend.both : extend.right
+
+var array<line>  LN = array.new<line>()
+var array<label> LB = array.new<label>()
+
+drawLevel(float lvl, color col, string nm) =>
+    if not na(lvl)
+        array.push(LN, line.new(bar_index - 2, lvl, bar_index, lvl, extend = lnExt,
+             color = col, style = lnStyle, width = lw))
+        if showLbl
+            string txt = showNum ? nm + "  " + str.tostring(lvl, format.mintick) : nm
+            array.push(LB, label.new(bar_index + lblOff, lvl, txt, style = label.style_none,
+                 textcolor = col, size = size.small, textalign = text.align_left))
+
+drawFamily(int idx, bool on, string nm) =>
+    if on
+        if shPOC
+            drawLevel(array.get(P, idx * 3),     cPOC, nm)
+        if shVAH
+            drawLevel(array.get(P, idx * 3 + 1), cVAH, nm)
+        if shVAL
+            drawLevel(array.get(P, idx * 3 + 2), cVAL, nm)
+
+if barstate.islast
+    while array.size(LN) > 0
+        line.delete(array.pop(LN))
+    while array.size(LB) > 0
+        label.delete(array.pop(LB))
+    drawFamily(0, sh_tW,   "tW")
+    drawFamily(1, sh_XWv,  "XWv")
+    drawFamily(2, sh_pXWv, "pXWv")
+    drawFamily(3, sh_2pX,  "2pXWv")
+    drawFamily(4, sh_XDv,  "XDv")
+    drawFamily(5, sh_eXDv, "eXDv")
+
+// ─────────────────────────── ДИАГНОСТИЧЕСКАЯ ТАБЛИЦА ──────────────────────────
+var table tb = table.new(position.top_right, 5, 9, border_width = 1,
+     frame_color = color.new(color.gray, 60), frame_width = 1)
+
+CLEAR = color.new(color.gray, 100)
+
+cell(int c, int r, string txt, color tc, color bg) =>
+    table.cell(tb, c, r, txt, text_color = tc, bgcolor = bg, text_size = size.small)
+
+fmt(float x) =>
+    na(x) ? "—" : str.tostring(x, format.mintick)
+
+if barstate.islast and showTbl
+    table.clear(tb, 0, 0, 4, 8)
+    float depth  = array.size(aT) > 0 ? (time - array.get(aT, 0)) / 86400000.0 : 0.0
+    int   need   = 21 + fromMon
+    bool  enough = depth >= need
+    color warnBg = enough ? color.new(color.green, 85) : color.new(color.red, 75)
+
+    cell(0, 0, "DAL",    color.gray, CLEAR)
+    cell(1, 0, "VAH",    cVAH,       CLEAR)
+    cell(2, 0, "POC",    cPOC,       CLEAR)
+    cell(3, 0, "VAL",    cVAL,       CLEAR)
+    cell(4, 0, "данные", color.gray, CLEAR)
+
+    names = array.from("tW", "XWv", "pXWv", "2pXWv", "XDv", "eXDv")
+    for r = 0 to 5
+        bool ok = array.get(OK, r)
+        cell(0, r + 1, array.get(names, r),          color.gray, CLEAR)
+        cell(1, r + 1, fmt(array.get(P, r * 3 + 1)), cVAH,       CLEAR)
+        cell(2, r + 1, fmt(array.get(P, r * 3)),     cPOC,       CLEAR)
+        cell(3, r + 1, fmt(array.get(P, r * 3 + 2)), cVAL,       CLEAR)
+        cell(4, r + 1, ok ? "✔" : "✖ мало", ok ? color.gray : color.red, CLEAR)
+
+    cell(0, 7, "история", color.gray, warnBg)
+    cell(1, 7, str.tostring(depth, "#.0") + " дн", enough ? color.gray : color.red, warnBg)
+    cell(2, 7, "нужно " + str.tostring(need) + " дн", color.gray, warnBg)
+    cell(3, 7, str.tostring(array.size(aT)) + " эл.", color.gray, warnBg)
+    cell(4, 7, enough ? "OK" : "ПОДНЯТЬ ТФ", enough ? color.green : color.red, warnBg)
+
+    cell(0, 8, "расчёт", color.gray, CLEAR)
+    cell(1, 8, useLTF ? effLtf + "m" : "бары ТФ", color.gray, CLEAR)
+    cell(2, 8, "LTF: " + str.tostring(nLtfBars), color.gray, CLEAR)
+    cell(3, 8, nFallbk > 0 ? "без LTF: " + str.tostring(nFallbk) : "—",
+         nFallbk > 0 ? color.orange : color.gray, CLEAR)
+    cell(4, 8, timeframe.period, color.gray, CLEAR)
+
+// ───────────────────────────── DATA WINDOW ────────────────────────────────────
+plot(array.get(P, 0),  "tW POC",    display = display.data_window)
+plot(array.get(P, 1),  "tW VAH",    display = display.data_window)
+plot(array.get(P, 2),  "tW VAL",    display = display.data_window)
+plot(array.get(P, 3),  "XWv POC",   display = display.data_window)
+plot(array.get(P, 4),  "XWv VAH",   display = display.data_window)
+plot(array.get(P, 5),  "XWv VAL",   display = display.data_window)
+plot(array.get(P, 6),  "pXWv POC",  display = display.data_window)
+plot(array.get(P, 7),  "pXWv VAH",  display = display.data_window)
+plot(array.get(P, 8),  "pXWv VAL",  display = display.data_window)
+plot(array.get(P, 9),  "2pXWv POC", display = display.data_window)
+plot(array.get(P, 10), "2pXWv VAH", display = display.data_window)
+plot(array.get(P, 11), "2pXWv VAL", display = display.data_window)
+plot(array.get(P, 12), "XDv POC",   display = display.data_window)
+plot(array.get(P, 13), "XDv VAH",   display = display.data_window)
+plot(array.get(P, 14), "XDv VAL",   display = display.data_window)
+plot(array.get(P, 15), "eXDv POC",  display = display.data_window)
+plot(array.get(P, 16), "eXDv VAH",  display = display.data_window)
+plot(array.get(P, 17), "eXDv VAL",  display = display.data_window)

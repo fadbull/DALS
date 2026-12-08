@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шпаргалка FibDiv — Сетка Фибоначчи крупного капитала</title>
+<style>
+  :root {
+    --bg: #0f141e;
+    --card: #161d2b;
+    --card-2: #1c2536;
+    --border: #2a364d;
+    --text: #e6edf7;
+    --muted: #93a4bf;
+    --green: #16c784;
+    --green-soft: rgba(22, 199, 132, 0.14);
+    --red: #ea3943;
+    --red-soft: rgba(234, 57, 67, 0.14);
+    --orange: #f59e0b;
+    --orange-soft: rgba(245, 158, 11, 0.14);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.14);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding: 20px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .golden-rule {
+    background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(22,199,132,0.14));
+    border: 1px solid rgba(59,130,246,0.4);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    font-size: 15px;
+  }
+  .golden-rule strong { color: #7dd3fc; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: #5b6f94; transform: translateY(-1px); }
+  button.active-long { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; }
+  button.active-short { background: var(--red-soft); border-color: var(--red); color: #fca5a5; }
+  button.route-btn.active { background: var(--blue-soft); border-color: var(--blue); color: #93c5fd; }
+  button.print-btn { background: #233047; border-color: #3e5275; }
+
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #0b1018;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    min-width: 720px;
+  }
+
+  .route-info {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--card-2);
+    border-left: 4px solid var(--blue);
+    font-size: 14px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .p-orange { background: var(--orange-soft); color: #fbbf24; }
+  .p-green { background: var(--green-soft); color: #34d399; }
+  .p-blue { background: var(--blue-soft); color: #60a5fa; }
+  .p-purple { background: var(--purple-soft); color: #c084fc; }
+  .p-red { background: var(--red-soft); color: #f87171; }
+
+  .rule-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .rule-box h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+  .rule-box ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #d0dbec;
+    font-size: 13.5px;
+  }
+  .rule-box li + li { margin-top: 6px; }
+
+  .route-group { transition: opacity 0.2s ease; cursor: pointer; }
+  .dimmed { opacity: 0.16; }
+
+  @media print {
+    body { background: #ffffff; color: #111827; padding: 0; }
+    .card, header, .rule-box, .route-info {
+      background: #ffffff !important;
+      color: #111827 !important;
+      border-color: #d1d5db !important;
+    }
+    .svg-wrap { background: #0f141e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .controls, .print-btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Навигатор FibDiv (Сетка Фибоначчи крупного капитала)</h1>
+      <p class="subtitle">Визуальная шпаргалка: куда тянуть 1 → 0, куда пойдёт цена после отката и когда удалять сетку</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">Печать / Сохранить в PDF</button>
+  </header>
+
+  <div class="golden-rule">
+    <strong>Главная формула для Лонга и Шорта:</strong> сетка <strong>всегда</strong> тянется от <strong>Начала (1)</strong> к <strong>Концу (0)</strong> импульса.
+    Уровни работают одинаково в обе стороны: <strong>чем ГЛУБЖЕ откат за 0.5, тем БЛИЖЕ гарантированная цель!</strong>
+    Откат до <strong>0.618</strong> → целимся в <strong>-0.27 … -0.618</strong>. Ушли телами глубже <strong>0.618</strong> → забираем всё в <strong>-0.18 / -0.27</strong>.
+  </div>
+
+  <!-- БЛОК 1: СВЕЧИ И ПРАВИЛО 3 СВЕЧЕЙ -->
+  <section class="card">
+    <div class="card-header">
+      <h2>1. Как правильно поставить точки <span class="pill p-blue">1</span> и <span class="pill p-blue">0</span> (Правило 3 свечей)</h2>
+      <span class="badge">Работает одинаково на любом ТФ</span>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg">
+        <!-- Разделитель -->
+        <line x1="460" y1="15" x2="460" y2="315" stroke="#263248" stroke-width="2" stroke-dasharray="6 6"/>
+
+        <!-- ЗАГОЛОВКИ -->
+        <text x="230" y="28" fill="#16c784" font-size="15" font-weight="700" text-anchor="middle">ВОСХОДЯЩИЙ ИМПУЛЬС (ЛОНГ: 1 снизу → 0 вверх)</text>
+        <text x="690" y="28" fill="#ea3943" font-size="15" font-weight="700" text-anchor="middle">НИСХОДЯЩИЙ ИМПУЛЬС (ШОРТ: 1 сверху → 0 вниз)</text>
+
+        <!-- ЛЕВАЯ ЧАСТЬ: ЛОНГ -->
+        <!-- Уровень 1 (низ) -->
+        <line x1="40" y1="286" x2="420" y2="286" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="44" y="279" fill="#93c5fd" font-size="13" font-weight="700">1 (крайняя тень начала)</text>
+
+        <!-- Уровень 0 (верх последней зелёной) -->
+        <line x1="40" y1="62" x2="420" y2="62" stroke="#16c784" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="44" y="55" fill="#6ee7b7" font-size="13" font-weight="700">0 (тень ПОСЛЕДНЕЙ зелёной!)</text>
+
+        <!-- Линия запрета пробоя телом -->
+        <line x1="215" y1="100" x2="420" y2="100" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="275" y="92" fill="#fbbf24" font-size="11.5" font-weight="600">Тела не бьют верх 1-й красной</text>
+
+        <!-- Зелёные свечи импульса -->
+        <line x1="100" y1="220" x2="100" y2="286" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="88" y="232" width="24" height="44" rx="3" fill="#16c784"/>
+
+        <line x1="145" y1="150" x2="145" y2="240" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="133" y="162" width="24" height="68" rx="3" fill="#16c784"/>
+
+        <line x1="190" y1="62" x2="190" y2="176" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="178" y="88" width="24" height="74" rx="3" fill="#16c784"/>
+
+        <!-- 1-я красная коррекционная (фитиль выше 0!) -->
+        <line x1="238" y1="45" x2="238" y2="148" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="226" y="100" width="24" height="36" rx="3" fill="#ea3943"/>
+        <text x="238" y="165" fill="#fca5a5" font-size="12" font-weight="700" text-anchor="middle">1</text>
+        <text x="260" y="52" fill="#93a4bf" font-size="11">тень выше, но 0 на зелёной</text>
+
+        <!-- Зелёная внутри коррекции -->
+        <line x1="283" y1="102" x2="283" y2="140" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="271" y="109" width="24" height="24" rx="3" fill="#16c784"/>
+
+        <!-- 2-я красная (закрылась ниже 1-й) -->
+        <line x1="328" y1="104" x2="328" y2="188" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="316" y="112" width="24" height="62" rx="3" fill="#ea3943"/>
+        <text x="328" y="205" fill="#fca5a5" font-size="12" font-weight="700" text-anchor="middle">2 (ниже 1)</text>
+
+        <!-- 3-я красная -->
+        <line x1="373" y1="158" x2="373" y2="215" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="361" y="168" width="24" height="34" rx="3" fill="#ea3943"/>
+        <text x="373" y="232" fill="#fca5a5" font-size="12" font-weight="700" text-anchor="middle">3</text>
+
+        <!-- ПРАВАЯ ЧАСТЬ: ШОРТ -->
+        <!-- Уровень 1 (верх) -->
+        <line x1="495" y1="62" x2="885" y2="62" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="500" y="55" fill="#93c5fd" font-size="13" font-weight="700">1 (крайняя тень начала)</text>
+
+        <!-- Уровень 0 (низ последней красной) -->
+        <line x1="495" y1="286" x2="885" y2="286" stroke="#ea3943" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="500" y="304" fill="#fca5a5" font-size="13" font-weight="700">0 (тень ПОСЛЕДНЕЙ красной!)</text>
+
+        <!-- Линия запрета пробоя телом -->
+        <line x1="670" y1="250" x2="885" y2="250" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="720" y="266" fill="#fbbf24" font-size="11.5" font-weight="600">Тела не бьют низ 1-й зелёной</text>
+
+        <!-- Красные свечи импульса -->
+        <line x1="555" y1="62" x2="555" y2="128" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="543" y="74" width="24" height="44" rx="3" fill="#ea3943"/>
+
+        <line x1="600" y1="110" x2="600" y2="202" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="588" y="120" width="24" height="68" rx="3" fill="#ea3943"/>
+
+        <line x1="645" y1="175" x2="645" y2="286" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="633" y="188" width="24" height="74" rx="3" fill="#ea3943"/>
+
+        <!-- 1-я зелёная коррекционная (фитиль ниже 0!) -->
+        <line x1="693" y1="205" x2="693" y2="303" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="681" y="214" width="24" height="36" rx="3" fill="#16c784"/>
+        <text x="693" y="198" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">1</text>
+
+        <!-- Красная внутри коррекции -->
+        <line x1="738" y1="210" x2="738" y2="246" stroke="#ea3943" stroke-width="2.5"/>
+        <rect x="726" y="218" width="24" height="22" rx="3" fill="#ea3943"/>
+
+        <!-- 2-я зелёная (закрылась выше 1-й) -->
+        <line x1="783" y1="162" x2="783" y2="244" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="771" y="174" width="24" height="62" rx="3" fill="#16c784"/>
+        <text x="783" y="155" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">2 (выше 1)</text>
+
+        <!-- 3-я зелёная -->
+        <line x1="828" y1="132" x2="828" y2="192" stroke="#16c784" stroke-width="2.5"/>
+        <rect x="816" y="146" width="24" height="34" rx="3" fill="#16c784"/>
+        <text x="828" y="125" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">3</text>
+      </svg>
+    </div>
+    <p style="margin:10px 0 0; color:var(--muted); font-size:13px;">
+      <strong>Исключение:</strong> если уже <strong>1-я или 2-я</strong> коррекционная свеча сходу пересекает уровень <strong>0.618</strong>, ждать 3-ю свечу не нужно — коррекция уже считается состоявшейся.
+    </p>
+  </section>
+
+  <!-- БЛОК 2: ИНТЕРАКТИВНАЯ КАРТА МАРШРУТОВ -->
+  <section class="card">
+    <div class="card-header">
+      <h2>2. Карта маршрутов: глубина отката → куда пойдёт цена</h2>
+      <span class="badge">Кликайте на кнопки ниже</span>
+    </div>
+
+    <div class="controls">
+      <button id="btnLong" class="active-long" onclick="setSide('long')">Схема: ЛОНГ (1 снизу → 0 вверх)</button>
+      <button id="btnShort" onclick="setSide('short')">Схема: ШОРТ (1 сверху → 0 вниз)</button>
+      <span style="width:12px;"></span>
+      <button class="route-btn active" onclick="selectRoute('all', this)">Все маршруты</button>
+      <button class="route-btn" onclick="selectRoute('1', this)">1) 0.236–0.382 (Ловушка)</button>
+      <button class="route-btn" onclick="selectRoute('2', this)">2) 0.5–0.618 (Идеал)</button>
+      <button class="route-btn" onclick="selectRoute('3', this)">3) 0.618–0.786 (Глубокий)</button>
+      <button class="route-btn" onclick="selectRoute('4', this)">4) 0.86 (У края)</button>
+      <button class="route-btn" onclick="selectRoute('5', this)">5) Пробой 1 (Слом)</button>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="mapSvg" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrOrange" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b"/>
+          </marker>
+          <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#16c784"/>
+          </marker>
+          <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#3b82f6"/>
+          </marker>
+          <marker id="arrPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#a855f7"/>
+          </marker>
+          <marker id="arrRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#ea3943"/>
+          </marker>
+          <marker id="arrGray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#93a4bf"/>
+          </marker>
+        </defs>
+
+        <!-- Слой уровней отрисовывается через JS под Лонг/Шорт -->
+        <g id="levelsLayer"></g>
+        <g id="impulseLayer"></g>
+        <g id="routesLayer"></g>
+      </svg>
+    </div>
+
+    <div id="routeInfo" class="route-info">
+      Выберите любой маршрут сверху (или кликните по стрелке на графике), чтобы увидеть точные правила входа, цели и отмены.
+    </div>
+  </section>
+
+  <!-- БЛОК 3: ТАБЛИЦА ЗАВИСИМОСТИ ЦЕЛЕЙ -->
+  <section class="card">
+    <div class="card-header">
+      <h2>3. Быстрая таблица: «Увидел закрепление телами → Смотри цель»</h2>
+      <span class="badge">Ориентир строго по телам свечей</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Маршрут и глубина отката</th>
+            <th>Входим ли?</th>
+            <th>Куда пойдёт цена (где фиксируем)</th>
+            <th>Главный подвох / нюанс</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill p-orange">0.236 – 0.382</span><br>Мелкий откат</td>
+            <td><strong>НЕТ, ждём</strong><br>(плохой RR)</td>
+            <td>Часто долетает в <strong>-0.18 / -0.27</strong>, а оттуда срывается назад в <strong>0.5–0.618</strong>.</td>
+            <td>Точка 0.236/0.382 становится ликвидностью («матрёшка» старшего ТФ).</td>
+          </tr>
+          <tr>
+            <td><span class="pill p-green">0.5 – 0.618</span><br>Тела НЕ ушли за 0.618</td>
+            <td><strong>ДА, отлично</strong></td>
+            <td><strong>От -0.18 / -0.27 до -0.618</strong> (максимальный потенциал импульса).</td>
+            <td>Уровень 0.5 искусственный — часто даёт ложный отскок и добой в 0.618.</td>
+          </tr>
+          <tr>
+            <td><span class="pill p-blue">0.618 – 0.786</span><br>Тела ушли глубже 0.618</td>
+            <td><strong>ДА, идеально</strong></td>
+            <td><strong>Зона -0.18 / -0.27</strong> (здесь кроем всю/основную позицию).</td>
+            <td>Отличный RR (часто совпадает с FVG/OB), но к -0.618 уже не жадничаем.</td>
+          </tr>
+          <tr>
+            <td><span class="pill p-purple">0.786 – 0.86</span><br>Очень глубокий откат</td>
+            <td><strong>Только по 1m/5m слому</strong></td>
+            <td><strong>Точка 0</strong> и край зоны <strong>-0.18 / -0.27</strong>.</td>
+            <td>Очень близко уровень отмены 1 — слепые лимитки запрещены.</td>
+          </tr>
+          <tr>
+            <td><span class="pill p-red">Пробой уровня 1</span><br>Слом импульса</td>
+            <td><strong>ОТМЕНА</strong></td>
+            <td>Сетка сломана. Ищем разворот / встречный импульс.</td>
+            <td>Исключение: мгновенный острый теневой свип за 1 с быстрым возвратом тел.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- БЛОК 4: РЕШЕНИЕ В -0.27 И УДАЛЕНИЕ СЕТКИ -->
+  <section class="card">
+    <div class="card-header">
+      <h2>4. Что делать в зоне <span class="pill p-orange">-0.18 / -0.27</span> и когда удалять Фибу</h2>
+    </div>
+    <div class="grid-2">
+      <div class="rule-box">
+        <h3>Развилка в зоне -0.18 / -0.27 («Зона 0.27»)</h3>
+        <ul>
+          <li><strong>Никаких слепых лимиток на разворот!</strong> Смотрите на реакцию свечей в этой зоне.</li>
+          <li><strong>Резкий отбой, пересвип или слом на 1m/5m:</strong> крупный игрок фиксируется или разворачивает рынок. Если откат до этого был мелким (0.236–0.382) → ждите возврата в 0.5–0.618. Если совпало со старшим POI / дивергенцией RSI → возможен полный разворот тренда.</li>
+          <li><strong>Вялый, ползучий откат или пробой телами:</strong> крупный игрок позицию не сбрасывает — цена пойдёт добивать <strong>-0.618</strong>.</li>
+        </ul>
+      </div>
+      <div class="rule-box">
+        <h3>4 правила: когда сетку УДАЛЯТЬ / ПЕРЕСТРАИВАТЬ</h3>
+        <ul>
+          <li><strong>1. Коснулась -0.618 (тенью или телом):</strong> 100%-е исполнение → <strong>УДАЛЯЕМ сетку</strong>.</li>
+          <li><strong>2. Тело пробило уровень 1:</strong> слом импульса → <strong>УДАЛЯЕМ сетку</strong>.</li>
+          <li><strong>3. 3-я свеча коррекции НЕ закрылась, а тело ушло за 0:</strong> импульс продолжается → <strong>сдвигаем 0</strong> на новый край.</li>
+          <li><strong>4. От 0.5–0.786 пошёл новый импульс за 0 со своими 3 свечами отката:</strong> рисуем <strong>НОВУЮ сетку</strong> на новый импульс («матрёшка»).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Базовые Y-координаты для Лонга (высота SVG 520, центр зеркалирования y = 260)
+  const LEVELS = [
+    { key: '-0.618', yLong: 45,  label: '-0.618 (100% исполнение — УДАЛЯЕМ)', color: '#16c784', dash: '5 4', bg: null },
+    { key: '-0.27',  yLong: 100, label: '-0.27  \\ Зона фиксации / разворота',  color: '#f59e0b', dash: '0',   bg: { to: 126, fill: 'rgba(245,158,11,0.12)' } },
+    { key: '-0.18',  yLong: 126, label: '-0.18  / («Зона 0.27»)',              color: '#f59e0b', dash: '4 4', bg: null },
+    { key: '0',      yLong: 175, label: '0      (Конец импульса)',             color: '#e6edf7', dash: '0',   bg: null },
+    { key: '0.236',  yLong: 230, label: '0.236  \\ Мелкий откат',              color: '#64748b', dash: '3 4', bg: null },
+    { key: '0.382',  yLong: 268, label: '0.382  / (НЕ ВХОДИМ)',                color: '#64748b', dash: '3 4', bg: null },
+    { key: '0.5',    yLong: 305, label: '0.5    (Граница входа)',              color: '#3b82f6', dash: '5 3', bg: { to: 400, fill: 'rgba(22,199,132,0.09)' } },
+    { key: '0.618',  yLong: 342, label: '0.618  (Идеал / перелом целей)',      color: '#16c784', dash: '0',   bg: null },
+    { key: '0.786',  yLong: 392, label: '0.786  (Глубокая зона)',              color: '#38bdf8', dash: '3 4', bg: null },
+    { key: '0.86',   yLong: 418, label: '0.86   (У самого края)',              color: '#a855f7', dash: '3 4', bg: null },
+    { key: '1',      yLong: 462, label: '1      (Начало импульса / СЛОМ)',     color: '#ea3943', dash: '0',   bg: null }
+  ];
+
+  const ROUTE_TEXT = {
+    all: 'Выберите любой маршрут сверху (или кликните по стрелке на графике), чтобы увидеть точные правила входа, цели и отмены.',
+    '1': '<strong>Маршрут 1 — Мелкий откат (0.236–0.382):</strong> В сделку НЕ входим (плохой RR). Если цена улетает в <strong>-0.18 / -0.27</strong> без теста 0.5, в зоне -0.27 часто происходит резкий разворот вниз, снимающий мелкий откат как ликвидность и уводящий цену в <strong>0.5–0.618</strong>.',
+    '2': '<strong>Маршрут 2 — Идеальная коррекция (0.5–0.618, тела не ушли глубже 0.618):</strong> Ищем вход по тренду (особенно в связке с FVG/OB и сломом на LTF). Так как откат неглубокий, у импульса максимальный запас хода: цель тянем от <strong>-0.18 / -0.27</strong> вплоть до <strong>-0.618</strong> (на -0.618 сетку удаляем).',
+    '3': '<strong>Маршрут 3 — Глубокая коррекция (тела закрепились в 0.618–0.786):</strong> Отличное соотношение риска к прибыли (часто с LTF-сломом). Но из-за глубокого отката гарантированная цель сжимается: фиксируем основную/всю позицию в зоне <strong>-0.18 / -0.27</strong>!',
+    '4': '<strong>Маршрут 4 — Сверхглубокий откат (0.786–0.86):</strong> До уровня отмены 1 рукой подать — входим только при чётком подтверждении разворота на 1m/5m. Цель консервативная: точка <strong>0</strong> и нижний край <strong>-0.18</strong>.',
+    '5': '<strong>Маршрут 5 — Пробой уровня 1 (Слом импульса):</strong> Если свеча закрылась телом за уровнем 1 — сетка полностью отменена, удаляем её с графика и переключаемся на встречную или старшую структуру.'
+  };
+
+  let currentSide = 'long';
+  let currentRoute = 'all';
+
+  function mapY(yLong) {
+    return currentSide === 'long' ? yLong : (507 - yLong);
+  }
+
+  function renderMap() {
+    const levelsLayer = document.getElementById('levelsLayer');
+    const impulseLayer = document.getElementById('impulseLayer');
+    const routesLayer = document.getElementById('routesLayer');
+
+    let lvlHtml = '';
+    // Зоны фоновой заливки
+    LEVELS.forEach(l => {
+      if (l.bg) {
+        const y1 = mapY(l.yLong);
+        const y2 = mapY(l.bg.to);
+        const top = Math.min(y1, y2);
+        const h = Math.abs(y2 - y1);
+        lvlHtml += `<rect x="210" y="${top}" width="735" height="${h}" fill="${l.bg.fill}" />`;
+      }
+    });
+
+    // Горизонтальные линии и подписи
+    LEVELS.forEach(l => {
+      const y = mapY(l.yLong);
+      const dashAttr = l.dash !== '0' ? `stroke-dasharray="${l.dash}"` : '';
+      lvlHtml += `
+        <line x1="210" y1="${y}" x2="945" y2="${y}" stroke="${l.color}" stroke-width="1.3" ${dashAttr} opacity="0.8"/>
+        <text x="14" y="${y + 4}" fill="${l.color}" font-size="11.5" font-weight="600">${l.label}</text>
+      `;
+    });
+    levelsLayer.innerHTML = lvlHtml;
+
+    // Стрелка базового импульса слева
+    const yStart = mapY(462);
+    const yEnd = mapY(175);
+    const impColor = currentSide === 'long' ? '#16c784' : '#ea3943';
+    const impMarker = currentSide === 'long' ? 'url(#arrGreen)' : 'url(#arrRed)';
+    impulseLayer.innerHTML = `
+      <line x1="230" y1="${yStart}" x2="230" y2="${yEnd}" stroke="${impColor}" stroke-width="4" marker-end="${impMarker}"/>
+      <text x="230" y="${(yStart + yEnd)/2}" fill="#e6edf7" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 218 ${(yStart + yEnd)/2})">ИМПУЛЬС 1 → 0</text>
+    `;
+
+    // 5 маршрутов
+    const y0 = mapY(175);
+    const y027 = mapY(112);
+    const y0618ext = mapY(48);
+    const y0382 = mapY(260);
+    const y05 = mapY(305);
+    const y0618 = mapY(342);
+    const y076 = mapY(382);
+    const y086 = mapY(415);
+    const yBreak = mapY(495);
+    const yConserv = mapY(152);
+    const offLbl = currentSide === 'long' ? -10 : 16;
+    const offBot = currentSide === 'long' ? 16 : -8;
+
+    const r1 = `
+      <g class="route-group ${isDim('1')}" onclick="clickRoute('1')">
+        <path d="M 270 ${y0} L 315 ${y0382} L 365 ${y027} L 415 ${y0618}" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrOrange)"/>
+        <circle cx="315" cy="${y0382}" r="4.5" fill="#f59e0b"/>
+        <text x="315" y="${y0382 + offBot}" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">1) Не лезем</text>
+        <text x="365" y="${y027 + offLbl}" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">Ловушка!</text>
+        <text x="415" y="${y0618 + offBot}" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">Сброс в 0.5–0.618</text>
+      </g>`;
+
+    const r2 = `
+      <g class="route-group ${isDim('2')}" onclick="clickRoute('2')">
+        <path d="M 465 ${y0} L 505 ${mapY(332)} L 565 ${y0618ext}" fill="none" stroke="#16c784" stroke-width="3.5" marker-end="url(#arrGreen)"/>
+        <circle cx="505" cy="${mapY(332)}" r="5" fill="#16c784"/>
+        <text x="505" y="${mapY(332) + offBot}" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle">2) ВХОД</text>
+        <text x="565" y="${y0618ext + offLbl}" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle">ЦЕЛЬ до -0.618</text>
+      </g>`;
+
+    const r3 = `
+      <g class="route-group ${isDim('3')}" onclick="clickRoute('3')">
+        <path d="M 615 ${y0} L 655 ${y076} L 705 ${y027}" fill="none" stroke="#3b82f6" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+        <circle cx="655" cy="${y076}" r="5" fill="#3b82f6"/>
+        <text x="655" y="${y076 + offBot}" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle">3) ВХОД</text>
+        <text x="705" y="${y027 + offLbl}" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle">КРОЕМ В -0.27</text>
+      </g>`;
+
+    const r4 = `
+      <g class="route-group ${isDim('4')}" onclick="clickRoute('4')">
+        <path d="M 755 ${y0} L 790 ${y086} L 830 ${yConserv}" fill="none" stroke="#a855f7" stroke-width="3" marker-end="url(#arrPurple)"/>
+        <circle cx="790" cy="${y086}" r="4.5" fill="#a855f7"/>
+        <text x="790" y="${y086 + offBot}" fill="#d8b4fe" font-size="11" font-weight="700" text-anchor="middle">4) По слому</text>
+        <text x="830" y="${yConserv + offLbl}" fill="#d8b4fe" font-size="11" font-weight="700" text-anchor="middle">0 / -0.18</text>
+      </g>`;
+
+    const r5 = `
+      <g class="route-group ${isDim('5')}" onclick="clickRoute('5')">
+        <path d="M 885 ${y0} L 915 ${yBreak}" fill="none" stroke="#ea3943" stroke-width="3.5" marker-end="url(#arrRed)"/>
+        <text x="908" y="${yBreak + offBot}" fill="#fca5a5" font-size="11.5" font-weight="700" text-anchor="middle">5) СЛОМ ✕</text>
+      </g>`;
+
+    routesLayer.innerHTML = r1 + r2 + r3 + r4 + r5;
+  }
+
+  function isDim(id) {
+    return (currentRoute === 'all' || currentRoute === id) ? '' : 'dimmed';
+  }
+
+  function setSide(side) {
+    currentSide = side;
+    document.getElementById('btnLong').className = side === 'long' ? 'active-long' : '';
+    document.getElementById('btnShort').className = side === 'short' ? 'active-short' : '';
+    renderMap();
+  }
+
+  function selectRoute(id, btnEl) {
+    currentRoute = id;
+    document.querySelectorAll('.route-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    document.getElementById('routeInfo').innerHTML = ROUTE_TEXT[id];
+    renderMap();
+  }
+
+  function clickRoute(id) {
+    const btns = document.querySelectorAll('.route-btn');
+    const idxMap = { 'all': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5 };
+    selectRoute(id, btns[idxMap[id]]);
+  }
+
+  renderMap();
+</script>
+</body>
+</html>

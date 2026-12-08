@@ -1,0 +1,1472 @@
+{
+  "bt_fetch.py": {
+    "mtime": 1793470440.7990274,
+    "seen": 1795897794.176787,
+    "ast_hash": "83b84f7fe9baddfa99a57991ef77c6a7",
+    "semantic_hash": "83b84f7fe9baddfa99a57991ef77c6a7"
+  },
+  "claude-setup/install.sh": {
+    "mtime": 1795885584.1494489,
+    "seen": 1795897794.176789,
+    "ast_hash": "6729f6d1eb79fa5d7fedae00b5760a0d",
+    "semantic_hash": "6729f6d1eb79fa5d7fedae00b5760a0d"
+  },
+  "dal_backtest.py": {
+    "mtime": 1793470440.8008568,
+    "seen": 1795897794.176789,
+    "ast_hash": "ab7e359889fe917e645c06060aec336f",
+    "semantic_hash": "ab7e359889fe917e645c06060aec336f"
+  },
+  "dal_blocks.py": {
+    "mtime": 1795944685.7325847,
+    "seen": 1796732225.80366,
+    "ast_hash": "97d30e616210b5fd5a217535cf3c1db2",
+    "semantic_hash": "97d30e616210b5fd5a217535cf3c1db2"
+  },
+  "dal_cache/lightweight-charts.js": {
+    "mtime": 1793466703.772415,
+    "seen": 1795897794.17679,
+    "ast_hash": "f6722fe0b2c52f5b9979bbff61b8a1d2",
+    "semantic_hash": "f6722fe0b2c52f5b9979bbff61b8a1d2"
+  },
+  "dal_fibdiv.py": {
+    "mtime": 1796761128.324407,
+    "seen": 1796761214.599039,
+    "ast_hash": "a8788c88635f70a83ee2b76d45ddd332",
+    "semantic_hash": ""
+  },
+  "dal_fvg.py": {
+    "mtime": 1795874928.6868892,
+    "seen": 1795897794.1767921,
+    "ast_hash": "1712e3c2e452c344b3f31082892938cc",
+    "semantic_hash": "1712e3c2e452c344b3f31082892938cc"
+  },
+  "dal_levels.py": {
+    "mtime": 1796761128.325303,
+    "seen": 1796761214.599041,
+    "ast_hash": "08a813d09b2ae7fc0593239100c0bdae",
+    "semantic_hash": ""
+  },
+  "dal_liquidity.py": {
+    "mtime": 1795893605.4067304,
+    "seen": 1795897794.176794,
+    "ast_hash": "c02b5463534d3bd8efa1f955a3df1ee1",
+    "semantic_hash": "c02b5463534d3bd8efa1f955a3df1ee1"
+  },
+  "dal_live.py": {
+    "mtime": 1796719097.447917,
+    "seen": 1796732225.803699,
+    "ast_hash": "1ab3ba30f14153bf7dd8556643a4c966",
+    "semantic_hash": "1ab3ba30f14153bf7dd8556643a4c966"
+  },
+  "dal_poi.py": {
+    "mtime": 1796729678.4897726,
+    "seen": 1796732225.803699,
+    "ast_hash": "3bd4f000f4d896e28e1ad14231f72622",
+    "semantic_hash": "3bd4f000f4d896e28e1ad14231f72622"
+  },
+  "dal_server.py": {
+    "mtime": 1796719097.4515874,
+    "seen": 1796732225.8037,
+    "ast_hash": "c93de08ded0835c78706ef760354f862",
+    "semantic_hash": "c93de08ded0835c78706ef760354f862"
+  },
+  "dal_structure.py": {
+    "mtime": 1796729332.0525587,
+    "seen": 1796732225.8037,
+    "ast_hash": "d9f404c094e2f5a5847eabc4bc0cd609",
+    "semantic_hash": "d9f404c094e2f5a5847eabc4bc0cd609"
+  },
+  "dal_tools.py": {
+    "mtime": 1796737414.7850013,
+    "seen": 1796737568.465291,
+    "ast_hash": "c0633a88bc89b2951b1f82a28e129d43",
+    "semantic_hash": ""
+  },
+  "dashboard/app.js": {
+    "mtime": 1796761128.3248725,
+    "seen": 1796761214.599044,
+    "ast_hash": "02816f44f472c188fd143ffde089675b",
+    "semantic_hash": ""
+  },
+  "dashboard/lightweight-charts.js": {
+    "mtime": 1793466436.0511608,
+    "seen": 1795897794.176797,
+    "ast_hash": "f6722fe0b2c52f5b9979bbff61b8a1d2",
+    "semantic_hash": "f6722fe0b2c52f5b9979bbff61b8a1d2"
+  },
+  "tests/baseline.json": {
+    "mtime": 1796761155.3821793,
+    "seen": 1796761214.599046,
+    "ast_hash": "ef615f029a84a396bdfb9259303139b7",
+    "semantic_hash": ""
+  },
+  "tests/check_fibdiv_real.py": {
+    "mtime": 1795871660.2277339,
+    "seen": 1795897794.176797,
+    "ast_hash": "328550bb8d34599ecbbbdf10e2fc102d",
+    "semantic_hash": "328550bb8d34599ecbbbdf10e2fc102d"
+  },
+  "tests/check_poi.py": {
+    "mtime": 1795877173.4995234,
+    "seen": 1795897794.1767979,
+    "ast_hash": "fab14f9d2032db830c317aafdf7b9be8",
+    "semantic_hash": "fab14f9d2032db830c317aafdf7b9be8"
+  },
+  "tests/check_poi_htf.py": {
+    "mtime": 1796729508.140639,
+    "seen": 1796732225.803741,
+    "ast_hash": "f5248e59c2924089941d07e62ed92437",
+    "semantic_hash": "f5248e59c2924089941d07e62ed92437"
+  },
+  "tests/check_vs_trader.py": {
+    "mtime": 1795875089.5066454,
+    "seen": 1795897794.1767979,
+    "ast_hash": "fa6cd95e21feeea6c1048df4dfb19323",
+    "semantic_hash": "fa6cd95e21feeea6c1048df4dfb19323"
+  },
+  "tests/run_all.py": {
+    "mtime": 1796761135.5739884,
+    "seen": 1796761214.5990489,
+    "ast_hash": "8b7627bc8e73db18ba531136dbb6f215",
+    "semantic_hash": ""
+  },
+  "tests/snapshot_at.py": {
+    "mtime": 1796736009.266354,
+    "seen": 1796737568.465295,
+    "ast_hash": "0e3419e2cf233dc608a315809221f787",
+    "semantic_hash": ""
+  },
+  "tests/test_blocks_liq.py": {
+    "mtime": 1795879868.9587567,
+    "seen": 1795897794.1768,
+    "ast_hash": "5046e74dae3d1f4f15e7f6117d2c4680",
+    "semantic_hash": "5046e74dae3d1f4f15e7f6117d2c4680"
+  },
+  "tests/test_fibdiv.py": {
+    "mtime": 1796761132.3112116,
+    "seen": 1796761214.599051,
+    "ast_hash": "5d1c5bd03a09c1b26d85377187ae66e5",
+    "semantic_hash": ""
+  },
+  "tests/test_live.py": {
+    "mtime": 1795882644.613501,
+    "seen": 1795897794.176801,
+    "ast_hash": "a16466340cb1a34043a68ee2b1a3ff68",
+    "semantic_hash": "a16466340cb1a34043a68ee2b1a3ff68"
+  },
+  "tests/test_live_net.py": {
+    "mtime": 1795883639.1838434,
+    "seen": 1795897794.176801,
+    "ast_hash": "1a8e8f72aee092b567ba332993c797b9",
+    "semantic_hash": "1a8e8f72aee092b567ba332993c797b9"
+  },
+  "tests/test_poi.py": {
+    "mtime": 1796729508.1447883,
+    "seen": 1796732225.803803,
+    "ast_hash": "2d00236b4f5ddbea6a45392016bf0fd5",
+    "semantic_hash": "2d00236b4f5ddbea6a45392016bf0fd5"
+  },
+  "tests/test_server_live.py": {
+    "mtime": 1795883036.3742838,
+    "seen": 1795897794.1768022,
+    "ast_hash": "fcf1ce9e10f3a854e0568ee512216739",
+    "semantic_hash": "fcf1ce9e10f3a854e0568ee512216739"
+  },
+  "tests/test_structure.py": {
+    "mtime": 1796728476.8225815,
+    "seen": 1796732225.803817,
+    "ast_hash": "741a48c1be74f6b4d80c2963bbd3cef8",
+    "semantic_hash": "741a48c1be74f6b4d80c2963bbd3cef8"
+  },
+  "tests/trader_markup.json": {
+    "mtime": 1795874798.8256195,
+    "seen": 1795897794.1768022,
+    "ast_hash": "434afd1fb2fdd8baa2cafe493ff56e3c",
+    "semantic_hash": "434afd1fb2fdd8baa2cafe493ff56e3c"
+  },
+  "tests/trader_yellow.json": {
+    "mtime": 1795876223.2427387,
+    "seen": 1795897794.176803,
+    "ast_hash": "932a8b5a67f5ff148b780f1d901c02a3",
+    "semantic_hash": "932a8b5a67f5ff148b780f1d901c02a3"
+  },
+  "tests/ui_test.py": {
+    "mtime": 1796737452.6817608,
+    "seen": 1796737568.465301,
+    "ast_hash": "e2da154eafab2f8ca6a6fcb7a22e9035",
+    "semantic_hash": ""
+  },
+  "verify_nov.py": {
+    "mtime": 1795869170.1061103,
+    "seen": 1795897794.176803,
+    "ast_hash": "e47f05c9fb949b6332ec2d558d7fce69",
+    "semantic_hash": "e47f05c9fb949b6332ec2d558d7fce69"
+  },
+  "BACKLOG.md": {
+    "mtime": 1795889613.6372771,
+    "seen": 1795897794.176804,
+    "ast_hash": "9fd41b70d2d61916747a078243ddcdd2",
+    "semantic_hash": "9fd41b70d2d61916747a078243ddcdd2"
+  },
+  "CLAUDE.md": {
+    "mtime": 1796636581.7480507,
+    "seen": 1796732225.803856,
+    "ast_hash": "0aba3c09b85ba62dbb154f52c33a108d",
+    "semantic_hash": "0aba3c09b85ba62dbb154f52c33a108d"
+  },
+  "claude-setup/CLAUDE.md": {
+    "mtime": 1796636581.7503147,
+    "seen": 1796732225.803856,
+    "ast_hash": "d22c32f4a3d52bbecc25a6ac9367a6f3",
+    "semantic_hash": "d22c32f4a3d52bbecc25a6ac9367a6f3"
+  },
+  "claude-setup/agents/coder.md": {
+    "mtime": 1795885553.0384748,
+    "seen": 1795897794.176805,
+    "ast_hash": "d6df5fbbbdbf58be3690301b7b9ecdfa",
+    "semantic_hash": "d6df5fbbbdbf58be3690301b7b9ecdfa"
+  },
+  "claude-setup/agents/fast-search.md": {
+    "mtime": 1795885542.6011481,
+    "seen": 1795897794.176805,
+    "ast_hash": "3fdd3c245bc5df6ef4991e24bc50f017",
+    "semantic_hash": "3fdd3c245bc5df6ef4991e24bc50f017"
+  },
+  "claude-setup/agents/quick-runner.md": {
+    "mtime": 1795885546.9087265,
+    "seen": 1795897794.176806,
+    "ast_hash": "2470fc267ce90ddaa7166e73fb198868",
+    "semantic_hash": "2470fc267ce90ddaa7166e73fb198868"
+  },
+  "dal_levels.html": {
+    "mtime": 1793471013.4946995,
+    "seen": 1795897794.176806,
+    "ast_hash": "8d99be03897521ff5ab0f2477768a4fb",
+    "semantic_hash": "8d99be03897521ff5ab0f2477768a4fb"
+  },
+  "dashboard/index.html": {
+    "mtime": 1796719930.9130108,
+    "seen": 1796732225.8038568,
+    "ast_hash": "247af51c8cf116e9f3ec11415a4a640a",
+    "semantic_hash": "247af51c8cf116e9f3ec11415a4a640a"
+  },
+  "\u0421\u0422\u0420\u0410\u0422\u0415\u0413\u0418\u042f.md": {
+    "mtime": 1793723041.684147,
+    "seen": 1795897794.176807,
+    "ast_hash": "46704ce2c43c2037c33bdaf935c2b3ec",
+    "semantic_hash": "46704ce2c43c2037c33bdaf935c2b3ec"
+  },
+  ".nemotron/ctx_struct_block.py": {
+    "mtime": 1796725749.101686,
+    "seen": 1796732225.803606,
+    "ast_hash": "27f3afc70b8cdea168e84a2980687098",
+    "semantic_hash": "27f3afc70b8cdea168e84a2980687098"
+  },
+  ".nemotron/pivots33.py": {
+    "mtime": 1796728351.7355971,
+    "seen": 1796732225.8036082,
+    "ast_hash": "5e04f0885d50fffac58e72cc4f8efab6",
+    "semantic_hash": "5e04f0885d50fffac58e72cc4f8efab6"
+  },
+  ".nemotron/pivots33_v3.py": {
+    "mtime": 1796728385.9020107,
+    "seen": 1796732225.8036082,
+    "ast_hash": "0388ea7b151fc2c80ab3b55ecf33a5e1",
+    "semantic_hash": "0388ea7b151fc2c80ab3b55ecf33a5e1"
+  },
+  ".nemotron/poi_v2.py": {
+    "mtime": 1796729413.9836612,
+    "seen": 1796732225.8036091,
+    "ast_hash": "3f651d129fd4aaab8aa722a2f4769c4f",
+    "semantic_hash": "3f651d129fd4aaab8aa722a2f4769c4f"
+  },
+  ".nemotron/tools_patch_tf.py": {
+    "mtime": 1796719097.427624,
+    "seen": 1796732225.80361,
+    "ast_hash": "2523e20c1d2bd54377cbc1d19d279f60",
+    "semantic_hash": "2523e20c1d2bd54377cbc1d19d279f60"
+  },
+  "nemotron_cli.py": {
+    "mtime": 1796728204.5174,
+    "seen": 1796732225.803715,
+    "ast_hash": "a1f1559ed73c66cccd756a143f884eba",
+    "semantic_hash": "a1f1559ed73c66cccd756a143f884eba"
+  },
+  "tests/trader_poi_htf.json": {
+    "mtime": 1796729508.1375506,
+    "seen": 1796732225.80383,
+    "ast_hash": "0506caa461ef893ac84a9af011d79cc1",
+    "semantic_hash": "0506caa461ef893ac84a9af011d79cc1"
+  },
+  "tests/trader_structure_1d.json": {
+    "mtime": 1796727459.0997844,
+    "seen": 1796732225.80383,
+    "ast_hash": "8c7126cda0b5be60cdc3fd3aa2b83739",
+    "semantic_hash": "8c7126cda0b5be60cdc3fd3aa2b83739"
+  },
+  ".nemotron/answer_poi_v2.md": {
+    "mtime": 1796729386.624101,
+    "seen": 1796731922.0412428,
+    "ast_hash": "129461a0eecb383d30919173e53cab64",
+    "semantic_hash": ""
+  },
+  ".nemotron/answer_struct33.md": {
+    "mtime": 1796728222.7603824,
+    "seen": 1796731922.0412438,
+    "ast_hash": "8c598b6cff53ed3c56d1756cb6bac22b",
+    "semantic_hash": ""
+  },
+  ".nemotron/answer_struct33_v2.md": {
+    "mtime": 1796728253.750277,
+    "seen": 1796731922.0412438,
+    "ast_hash": "ba7f5bbd2dc0d9bc06e51a28ae143174",
+    "semantic_hash": ""
+  },
+  ".nemotron/answer_struct33_v3.md": {
+    "mtime": 1796728373.392901,
+    "seen": 1796731922.041245,
+    "ast_hash": "28a52ecb24a10f03d0f2ad329bb196a4",
+    "semantic_hash": ""
+  },
+  ".nemotron/answer_tf.md": {
+    "mtime": 1796719082.506881,
+    "seen": 1796731922.041245,
+    "ast_hash": "06e9e7de5b87ab0cbe736799891c8014",
+    "semantic_hash": ""
+  },
+  ".nemotron/ctx_tf.txt": {
+    "mtime": 1796718981.5992782,
+    "seen": 1796732225.8038552,
+    "ast_hash": "8db483f549e05d1b10a6c34f70f6dee0",
+    "semantic_hash": "8db483f549e05d1b10a6c34f70f6dee0"
+  },
+  "ALGORITHM.md": {
+    "mtime": 1796761212.6730313,
+    "seen": 1796761214.599064,
+    "ast_hash": "2a762d0cc177ebe4c0645254cf52bb26",
+    "semantic_hash": ""
+  },
+  "methodology/Metodichka_BTCAnalisZones.md": {
+    "mtime": 1795897709.1553621,
+    "seen": 1796732225.8038568,
+    "ast_hash": "36d3d9b2fae837ae71853ced65661658",
+    "semantic_hash": "36d3d9b2fae837ae71853ced65661658"
+  },
+  "methodology/Metodichka_FibDiv.md": {
+    "mtime": 1795897709.2104747,
+    "seen": 1796732225.8038578,
+    "ast_hash": "a2ae3783bd53d55e487a7586de446cc9",
+    "semantic_hash": "a2ae3783bd53d55e487a7586de446cc9"
+  },
+  "methodology/Metodichka_KillZones.md": {
+    "mtime": 1795897709.2654345,
+    "seen": 1796732225.8038578,
+    "ast_hash": "40c7cf6b9cfea4024471651d6c2e514e",
+    "semantic_hash": "40c7cf6b9cfea4024471651d6c2e514e"
+  },
+  "methodology/Metodichka_SMS.md": {
+    "mtime": 1795897709.3188756,
+    "seen": 1796732225.803859,
+    "ast_hash": "a7dd82deef39172be8e3ca9a2a8f4e3f",
+    "semantic_hash": "a7dd82deef39172be8e3ca9a2a8f4e3f"
+  },
+  "methodology/Metodichka_Struktura.md": {
+    "mtime": 1795897709.3679447,
+    "seen": 1796732225.803859,
+    "ast_hash": "7d286143fb5afcff91e9d234b9366c35",
+    "semantic_hash": "7d286143fb5afcff91e9d234b9366c35"
+  },
+  "methodology/Metodichka_Urovni.md": {
+    "mtime": 1795897709.409939,
+    "seen": 1796732225.80386,
+    "ast_hash": "b63d4391f5e294728ee80c6225051ded",
+    "semantic_hash": "b63d4391f5e294728ee80c6225051ded"
+  },
+  "methodology/Metodichka_VhodMTF.md": {
+    "mtime": 1795897709.4636004,
+    "seen": 1796732225.80386,
+    "ast_hash": "71bff5ead450b1e8aba7579315550038",
+    "semantic_hash": "71bff5ead450b1e8aba7579315550038"
+  },
+  "methodology/Shpargalka_FibDiv.html": {
+    "mtime": 1796727465.360654,
+    "seen": 1796732225.803861,
+    "ast_hash": "8dda463bbeb30df761f84bc33e6bc533",
+    "semantic_hash": "8dda463bbeb30df761f84bc33e6bc533"
+  },
+  "methodology/Urok1_POIZones.md": {
+    "mtime": 1796729292.7934177,
+    "seen": 1796731922.041255,
+    "ast_hash": "05943802130932e4332c60fd7120c255",
+    "semantic_hash": ""
+  },
+  "methodology/Urok1_ZonyInteresa.md": {
+    "mtime": 1796727465.48941,
+    "seen": 1796732225.803861,
+    "ast_hash": "b88ce666ca65fa98644480dcfa9a4816",
+    "semantic_hash": "b88ce666ca65fa98644480dcfa9a4816"
+  },
+  "methodology/Urok2_Struktura_ch1.md": {
+    "mtime": 1796727465.5199878,
+    "seen": 1796732225.803862,
+    "ast_hash": "8d60501902ab24721ecb141ce7978cf9",
+    "semantic_hash": "8d60501902ab24721ecb141ce7978cf9"
+  },
+  "\u0417\u0410\u0414\u0410\u0427\u0410.md": {
+    "mtime": 1796729354.781975,
+    "seen": 1796732225.803862,
+    "ast_hash": "79d5f7073348a93f595e335ab3e5a561",
+    "semantic_hash": "79d5f7073348a93f595e335ab3e5a561"
+  },
+  "methodology/Urok1_ZonyInteresa.pdf": {
+    "mtime": 1796727465.4073343,
+    "seen": 1796731922.041258,
+    "ast_hash": "541a7177c5663ec8c80c61f6806661ac",
+    "semantic_hash": ""
+  },
+  "methodology/Urok2_Struktura_ch1.pdf": {
+    "mtime": 1796727465.4545507,
+    "seen": 1796731922.041258,
+    "ast_hash": "81f14f3d8df9099c1b0601c1b747c71f",
+    "semantic_hash": ""
+  },
+  "BTC01.10.jpg": {
+    "mtime": 1790861224.707208,
+    "seen": 1796731922.041259,
+    "ast_hash": "d2caed3af249da153da1f9c4512a4d48",
+    "semantic_hash": ""
+  },
+  "BTC02.10.jpg": {
+    "mtime": 1790929045.085287,
+    "seen": 1796731922.041259,
+    "ast_hash": "1363ffe0bab2f82c3c27ee043335e6a5",
+    "semantic_hash": ""
+  },
+  "BTC03.10.jpg": {
+    "mtime": 1791104767.447657,
+    "seen": 1796731922.041259,
+    "ast_hash": "9d4bebb43feaacbe41631b2097a21129",
+    "semantic_hash": ""
+  },
+  "BTC05.10.jpg": {
+    "mtime": 1791197768.289055,
+    "seen": 1796731922.04126,
+    "ast_hash": "23c85177d6b17abcb68b93df2946d55a",
+    "semantic_hash": ""
+  },
+  "BTC06.10.jpg": {
+    "mtime": 1791317127.541503,
+    "seen": 1796731922.04126,
+    "ast_hash": "8c928324b3d115e32fa736e326a67500",
+    "semantic_hash": ""
+  },
+  "BTC07.10.jpg": {
+    "mtime": 1791361480.879224,
+    "seen": 1796731922.041261,
+    "ast_hash": "8671189c016097127d47d0f3590c0293",
+    "semantic_hash": ""
+  },
+  "BTC08.10.jpg": {
+    "mtime": 1791454776.181454,
+    "seen": 1796731922.041261,
+    "ast_hash": "1830e01b0ba7b2307be3025463d07603",
+    "semantic_hash": ""
+  },
+  "BTC10.jpg": {
+    "mtime": 1789047877.502983,
+    "seen": 1796731922.0412621,
+    "ast_hash": "1416dce498982cc7c351e94d35b164fd",
+    "semantic_hash": ""
+  },
+  "BTC11.jpg": {
+    "mtime": 1789110989.649503,
+    "seen": 1796731922.0412621,
+    "ast_hash": "95f414437ca45dec7d6aa64c17fce84c",
+    "semantic_hash": ""
+  },
+  "BTC12.10.jpg": {
+    "mtime": 1791802303.292206,
+    "seen": 1796731922.041263,
+    "ast_hash": "ae8077fb3ca281e0ccc3bd07ee442fd7",
+    "semantic_hash": ""
+  },
+  "BTC13.10.jpg": {
+    "mtime": 1791877426.563815,
+    "seen": 1796731922.041263,
+    "ast_hash": "0d206ad8cfcfc5cafad8c611f955a737",
+    "semantic_hash": ""
+  },
+  "BTC14.09.jpg": {
+    "mtime": 1789373054.000013,
+    "seen": 1796731922.041263,
+    "ast_hash": "72efea9a729bd8a1a6cd0fe47022a6cd",
+    "semantic_hash": ""
+  },
+  "BTC14.10.jpg": {
+    "mtime": 1791965248.187267,
+    "seen": 1796731922.041264,
+    "ast_hash": "157a0c7324afbd82be45cfabb692ccfe",
+    "semantic_hash": ""
+  },
+  "BTC15.09.jpg": {
+    "mtime": 1789455892.499283,
+    "seen": 1796731922.041264,
+    "ast_hash": "00cd4f8dff4e0feb3386d13df33944b8",
+    "semantic_hash": ""
+  },
+  "BTC15.10.jpg": {
+    "mtime": 1792131945.177214,
+    "seen": 1796731922.041265,
+    "ast_hash": "851937932c9b23f3f70c788077982ccf",
+    "semantic_hash": ""
+  },
+  "BTC16.09.jpg": {
+    "mtime": 1789544172.270714,
+    "seen": 1796731922.041266,
+    "ast_hash": "9ee66cab4c94bfcdc7d1db0f2568df70",
+    "semantic_hash": ""
+  },
+  "BTC17.09.jpg": {
+    "mtime": 1789635981.934381,
+    "seen": 1796731922.041266,
+    "ast_hash": "4e9787628f76959350ea67a9cf798ad1",
+    "semantic_hash": ""
+  },
+  "BTC18.09.jpg": {
+    "mtime": 1789723963.008183,
+    "seen": 1796731922.041267,
+    "ast_hash": "2dec7183a004fb657ef166f6d49d3dd8",
+    "semantic_hash": ""
+  },
+  "BTC19.10.jpg": {
+    "mtime": 1792390137.498457,
+    "seen": 1796731922.041267,
+    "ast_hash": "5c39f210dbd5e478aff7a571879fed4b",
+    "semantic_hash": ""
+  },
+  "BTC20.10.jpg": {
+    "mtime": 1792481952.812418,
+    "seen": 1796731922.0412679,
+    "ast_hash": "aa4772686ad79488ae70bb8e8903b10f",
+    "semantic_hash": ""
+  },
+  "BTC21.09.jpg": {
+    "mtime": 1789977232.568803,
+    "seen": 1796731922.0412679,
+    "ast_hash": "419b34c18426c35d2db3c1babe466296",
+    "semantic_hash": ""
+  },
+  "BTC21.10.jpg": {
+    "mtime": 1792576540.289117,
+    "seen": 1796731922.041269,
+    "ast_hash": "47a1def2e8b94f903e3131aa5be0765f",
+    "semantic_hash": ""
+  },
+  "BTC22.09.jpg": {
+    "mtime": 1790060742.327315,
+    "seen": 1796731922.041269,
+    "ast_hash": "56527bc49c6ef43039435916d3118db3",
+    "semantic_hash": ""
+  },
+  "BTC22.10.jpg": {
+    "mtime": 1792752135.182341,
+    "seen": 1796731922.04127,
+    "ast_hash": "000b9c2bbcd7fdf7f721c9afce80e23b",
+    "semantic_hash": ""
+  },
+  "BTC23.09.jpg": {
+    "mtime": 1790144385.595059,
+    "seen": 1796731922.04127,
+    "ast_hash": "363897b2fb4466fb03fa5d88e8587133",
+    "semantic_hash": ""
+  },
+  "BTC23.10.jpg": {
+    "mtime": 1792752107.09522,
+    "seen": 1796731922.041271,
+    "ast_hash": "53e2bf65f02066bf6e0edb47e3999e93",
+    "semantic_hash": ""
+  },
+  "BTC24.09.jpg": {
+    "mtime": 1790236113.708408,
+    "seen": 1796731922.041271,
+    "ast_hash": "d1ec355c4e6243af41655003d17a0d15",
+    "semantic_hash": ""
+  },
+  "BTC24.10.jpg": {
+    "mtime": 1793000453.173947,
+    "seen": 1796731922.041271,
+    "ast_hash": "8139a1fb443d29bb86345f03bca6ea93",
+    "semantic_hash": ""
+  },
+  "BTC25.09.jpg": {
+    "mtime": 1790330416.182863,
+    "seen": 1796731922.0412722,
+    "ast_hash": "ad4994954f5dcd1c84804304fc2512ae",
+    "semantic_hash": ""
+  },
+  "BTC25.10.jpg": {
+    "mtime": 1793000453.187992,
+    "seen": 1796731922.0412722,
+    "ast_hash": "d14e4be1a42bb9a217a9218d4982711c",
+    "semantic_hash": ""
+  },
+  "BTC26.10.jpg": {
+    "mtime": 1793000505.341423,
+    "seen": 1796731922.041273,
+    "ast_hash": "464da54bb55642ec7cef3813fee4de1d",
+    "semantic_hash": ""
+  },
+  "BTC27.10.jpg": {
+    "mtime": 1793088342.595882,
+    "seen": 1796731922.041273,
+    "ast_hash": "b637f7e4d32b90d8678a22e7945e1524",
+    "semantic_hash": ""
+  },
+  "BTC28.09.jpg": {
+    "mtime": 1790577568.764427,
+    "seen": 1796731922.041274,
+    "ast_hash": "3a36c4bea0a19b56d946d269505e4d24",
+    "semantic_hash": ""
+  },
+  "BTC28.10.jpg": {
+    "mtime": 1793276295.142648,
+    "seen": 1796731922.041274,
+    "ast_hash": "0368d8e2301dff10da10a694a07fead9",
+    "semantic_hash": ""
+  },
+  "BTC29.09.jpg": {
+    "mtime": 1790667972.994768,
+    "seen": 1796731922.041274,
+    "ast_hash": "dd57f163ca583b345f2d32aa5c75ba47",
+    "semantic_hash": ""
+  },
+  "BTC29.10.jpg": {
+    "mtime": 1793276326.492974,
+    "seen": 1796731922.0412748,
+    "ast_hash": "7fd1d473c0edf95136e16c280ed21aeb",
+    "semantic_hash": ""
+  },
+  "BTC30.09.jpg": {
+    "mtime": 1790754617.890499,
+    "seen": 1796731922.0412748,
+    "ast_hash": "fa8b39a43fa24cfe0705b5a697db6513",
+    "semantic_hash": ""
+  },
+  "BTC30.10.jpg": {
+    "mtime": 1793341211.738832,
+    "seen": 1796731922.041276,
+    "ast_hash": "798d1c6856cf2385de8acdac8c22cce2",
+    "semantic_hash": ""
+  },
+  "BTC8.jpg": {
+    "mtime": 1789479026.9566834,
+    "seen": 1796731922.041276,
+    "ast_hash": "83624754a0bef32eb5ed5f3876a7034b",
+    "semantic_hash": ""
+  },
+  "BTC9.jpg": {
+    "mtime": 1789065521.583925,
+    "seen": 1796731922.041277,
+    "ast_hash": "4e30a3b661a967606aadb2d61a0603fb",
+    "semantic_hash": ""
+  },
+  "Strategy/1Inch-strat12.11.jpg": {
+    "mtime": 1794495511.535565,
+    "seen": 1796731922.041277,
+    "ast_hash": "ac7be5d25d7f2556050586cbce034495",
+    "semantic_hash": ""
+  },
+  "Strategy/1Inchstrat12.11.jpg": {
+    "mtime": 1794495392.760244,
+    "seen": 1796731922.041277,
+    "ast_hash": "0816f04e4232ce196846c23cc2829643",
+    "semantic_hash": ""
+  },
+  "Strategy/APTstrat19.11.jpg": {
+    "mtime": 1795085095.85891,
+    "seen": 1796731922.041278,
+    "ast_hash": "0e07bfb9abc71b297e7c82c3e6f6e1b1",
+    "semantic_hash": ""
+  },
+  "Strategy/BCH19.11.jpg": {
+    "mtime": 1795085211.109314,
+    "seen": 1796731922.041278,
+    "ast_hash": "330090d62f0e486f2e9f9de9262be14a",
+    "semantic_hash": ""
+  },
+  "Strategy/BCHstrat07.11.jpg": {
+    "mtime": 1794120357.914609,
+    "seen": 1796731922.041279,
+    "ast_hash": "8002a0df8b6cf9ffc88245d6c65c5b98",
+    "semantic_hash": ""
+  },
+  "Strategy/BNBstrat05.11.jpg": {
+    "mtime": 1793882106.457565,
+    "seen": 1796731922.041279,
+    "ast_hash": "0d70b5d6300ee144e4d382a99d7bc25d",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-1strat-18.11.jpg": {
+    "mtime": 1795001863.410885,
+    "seen": 1796731922.04128,
+    "ast_hash": "3d8e1c382d714989c98a61d8e6f4838b",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-2strat18.11.jpg": {
+    "mtime": 1795014670.821756,
+    "seen": 1796731922.04128,
+    "ast_hash": "dc61a0b01e959bab1c3c206c9b7367cb",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat-05.11.jpg": {
+    "mtime": 1793883720.744279,
+    "seen": 1796731922.041281,
+    "ast_hash": "cb2829927fe7b67c10e61654ae756178",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat-18.11.jpg": {
+    "mtime": 1795001824.534726,
+    "seen": 1796731922.041281,
+    "ast_hash": "5b3ae2878d31ab25afcd27a61708620d",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat02.11.jpg": {
+    "mtime": 1796249218.964466,
+    "seen": 1796731922.041281,
+    "ast_hash": "1e50317b6e44cc6bd12c3f776a9f1181",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat03.11.jpg": {
+    "mtime": 1793718209.341615,
+    "seen": 1796731922.041282,
+    "ast_hash": "1bbdafb90be8a4b1ea103e96768c1c17",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat09.11.jpg": {
+    "mtime": 1794236721.939154,
+    "seen": 1796731922.041282,
+    "ast_hash": "4755a8b2ec0b9959ef3af36f3e1d51ef",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat13.11.jpg": {
+    "mtime": 1794571084.920739,
+    "seen": 1796731922.0412831,
+    "ast_hash": "41959b02f90666b05c71932626986867",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC-strat18.11.jpg": {
+    "mtime": 1794991619.776962,
+    "seen": 1796731922.0412831,
+    "ast_hash": "41f3049611883062b737b745d5d6dd8d",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC01.11.jpg": {
+    "mtime": 1793544137.982171,
+    "seen": 1796731922.041284,
+    "ast_hash": "65c63f6a227baf0f38c43f8b0a20470d",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC01.12.jpg": {
+    "mtime": 1796109953.511157,
+    "seen": 1796731922.041284,
+    "ast_hash": "432fee11d112afb56a1c2414cbd5567a",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC02.11.jpg": {
+    "mtime": 1793650924.768634,
+    "seen": 1796731922.041285,
+    "ast_hash": "4732ba52a5ff8187b4575d165de25ffe",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC02.11strat1.jpg": {
+    "mtime": 1793688104.249029,
+    "seen": 1796731922.041285,
+    "ast_hash": "12dfcc7c92b719ba38241db3222e69ae",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC03.11.jpg": {
+    "mtime": 1793688977.982975,
+    "seen": 1796731922.041286,
+    "ast_hash": "7d8efe41bf299f7ba27b10dd5f75c181",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC04.11.jpg": {
+    "mtime": 1793806676.924768,
+    "seen": 1796731922.041286,
+    "ast_hash": "a8539b87411fbd2eb2913f7a41b2b980",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC04.12.jpg": {
+    "mtime": 1796412355.4894764,
+    "seen": 1796731922.041286,
+    "ast_hash": "c386f7d1d7d7300bae8c9621fe43fae7",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC05.11.jpg": {
+    "mtime": 1793874624.58342,
+    "seen": 1796731922.041287,
+    "ast_hash": "008cd7b0019bb8f0e959dfb3849257cd",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC06.11.jpg": {
+    "mtime": 1793940187.158764,
+    "seen": 1796731922.041287,
+    "ast_hash": "acc80f11b0e1ae56b4859954c041e756",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC09.11.jpg": {
+    "mtime": 1794213554.821571,
+    "seen": 1796731922.041288,
+    "ast_hash": "af7a791ff31c815515ab5eaae127fba4",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC10.11.jpg": {
+    "mtime": 1794299673.560896,
+    "seen": 1796731922.041288,
+    "ast_hash": "c99a47d6f63ce700e2d30de2ef45b4fb",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC11.11.jpg": {
+    "mtime": 1794373786.656741,
+    "seen": 1796731922.0412889,
+    "ast_hash": "e48d97143b02a39e0a683f729bf991f5",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC11strategy.jpg": {
+    "mtime": 1789111037.430639,
+    "seen": 1796731922.0412889,
+    "ast_hash": "a7264d4c99d85ea80add1d842bcac736",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC12.11.jpg": {
+    "mtime": 1794475851.420999,
+    "seen": 1796731922.04129,
+    "ast_hash": "c24391d212ffecff9732154ef0407bc4",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC15.09Strategy.jpg": {
+    "mtime": 1789455908.682379,
+    "seen": 1796731922.04129,
+    "ast_hash": "71038de03410c981b889cc0fe7e5d52b",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC15.09Strategy1.jpg": {
+    "mtime": 1789456175.760705,
+    "seen": 1796731922.041291,
+    "ast_hash": "99506eaafa0a0896d62a584c0bfa7d25",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC15.09Strategy2.jpg": {
+    "mtime": 1789457139.459507,
+    "seen": 1796731922.041291,
+    "ast_hash": "c94c85a4b2aa168d436fc8956f2be9a6",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC16.09Strategy.jpg": {
+    "mtime": 1789544218.222743,
+    "seen": 1796731922.041291,
+    "ast_hash": "ce8db0f9d0522d997d327ec8e15c54dd",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC16.11.jpg": {
+    "mtime": 1794818487.826279,
+    "seen": 1796731922.041292,
+    "ast_hash": "d14704446bbc92cd8fe7e9eaf4735fc5",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC17.09Strategy.jpg": {
+    "mtime": 1789635996.025837,
+    "seen": 1796731922.041292,
+    "ast_hash": "ac235e36aa3e36574ad7db9e97b3fdda",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC17.11.jpg": {
+    "mtime": 1794896559.806429,
+    "seen": 1796731922.0412931,
+    "ast_hash": "97a14e354da7fc56e0c1247c8056295b",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC18.11.jpg": {
+    "mtime": 1794985931.118483,
+    "seen": 1796731922.0412931,
+    "ast_hash": "aa58453e02d5100639a1cfd0b43ec1db",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC19.11.jpg": {
+    "mtime": 1795071932.920724,
+    "seen": 1796731922.041294,
+    "ast_hash": "2bb81ed38f5d3cd4020287241a2a650f",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC20.11.jpg": {
+    "mtime": 1795166894.711821,
+    "seen": 1796731922.041294,
+    "ast_hash": "b40b0c119ece6351f4d96d64e37138cf",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC23.11.jpg": {
+    "mtime": 1795431087.662168,
+    "seen": 1796731922.041295,
+    "ast_hash": "6806d436f70bb8e1b3e81f191fcb6a91",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC24.09Strategy.jpg": {
+    "mtime": 1790242095.654228,
+    "seen": 1796731922.041295,
+    "ast_hash": "1f9f8fb4de90ca98738a37406067aa6e",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC24.11.jpg": {
+    "mtime": 1795500866.300421,
+    "seen": 1796731922.0412958,
+    "ast_hash": "965fb93fb6b82569f13af54a117123c1",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC25.11.jpg": {
+    "mtime": 1795583667.781752,
+    "seen": 1796731922.0412958,
+    "ast_hash": "c72cc97c7049690d0feeb4f1b7b78dc2",
+    "semantic_hash": ""
+  },
+  "Strategy/BTC26.11.jpg": {
+    "mtime": 1795680262.691042,
+    "seen": 1796731922.041297,
+    "ast_hash": "8bdd57e62d35288ad97bcf36514d45e1",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCStrat06.11.jpg": {
+    "mtime": 1793963619.594388,
+    "seen": 1796731922.041297,
+    "ast_hash": "811fb550da318ac13933c6cd136616f8",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCStrat27.10.jpg": {
+    "mtime": 1793457714.881404,
+    "seen": 1796731922.041297,
+    "ast_hash": "aaae85e84447c37f4321926cb2df50ae",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCStrat29.10.jpg": {
+    "mtime": 1793340343.33297,
+    "seen": 1796731922.041298,
+    "ast_hash": "6388e5bb8b478056432c6f4a6785e54c",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstart13.10.jpg": {
+    "mtime": 1793459254.568172,
+    "seen": 1796731922.041298,
+    "ast_hash": "6adb8c6e7145cc3e90a46c88e4eb63c4",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstart26.10.jpg": {
+    "mtime": 1793457780.11381,
+    "seen": 1796731922.0412989,
+    "ast_hash": "55131fcd97b1542c16760b75a7b95cad",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-05.10.jpg": {
+    "mtime": 1793459467.270328,
+    "seen": 1796731922.0412989,
+    "ast_hash": "b864c560820bf786eaa18f01ca3f0b73",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-05.11.jpg": {
+    "mtime": 1793880148.170817,
+    "seen": 1796731922.0413,
+    "ast_hash": "76fab8ea735d9158cc062e3a5ffb9fb6",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-06.10.jpg": {
+    "mtime": 1793459411.254312,
+    "seen": 1796731922.0413,
+    "ast_hash": "1e1768c8dc3a4199e11f24e067aa9179",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-15.10.jpg": {
+    "mtime": 1793458023.845872,
+    "seen": 1796731922.0413,
+    "ast_hash": "42950054693bfd8c71b385a96d77efed",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-20.10.jpg": {
+    "mtime": 1793457933.004434,
+    "seen": 1796731922.041301,
+    "ast_hash": "587eb66e27ffcdc22ea758a82d49c640",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-24.11.jpg": {
+    "mtime": 1795520410.940661,
+    "seen": 1796731922.041301,
+    "ast_hash": "61714dbf63564bb506acb6c64df12e55",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-26.10.jpg": {
+    "mtime": 1793457802.52545,
+    "seen": 1796731922.041302,
+    "ast_hash": "c46d471f7495e6f58573f1764ac45662",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat-27.10.jpg": {
+    "mtime": 1793457741.854661,
+    "seen": 1796731922.041302,
+    "ast_hash": "23d6d6c7f4646054b102c2176f6ac098",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat01.11.jpg": {
+    "mtime": 1793650912.569378,
+    "seen": 1796731922.0413032,
+    "ast_hash": "e28a8d507af6a90626595fe837956d71",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat02.11.jpg": {
+    "mtime": 1793650991.397859,
+    "seen": 1796731922.0413032,
+    "ast_hash": "74d5734376fd6acf30b09182d359ed01",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat03.11.jpg": {
+    "mtime": 1793688223.966363,
+    "seen": 1796731922.041304,
+    "ast_hash": "6cbc3bfed0e1755163938c4d1c697424",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat05.10.jpg": {
+    "mtime": 1793459443.863842,
+    "seen": 1796731922.041305,
+    "ast_hash": "8cbc8f6460de57ad82429155491f720a",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat05.11.jpg": {
+    "mtime": 1793862333.648827,
+    "seen": 1796731922.041305,
+    "ast_hash": "6187b2d1e723f1f9d0ac9695460da84c",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat06.10.jpg": {
+    "mtime": 1793459395.904981,
+    "seen": 1796731922.041306,
+    "ast_hash": "c7e473ffafaafcd975c56f89362a2c51",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat07.10.jpg": {
+    "mtime": 1793459378.27906,
+    "seen": 1796731922.041306,
+    "ast_hash": "9688442ca45e38a4485c83feae796625",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat08.10.jpg": {
+    "mtime": 1793459356.84385,
+    "seen": 1796731922.041307,
+    "ast_hash": "3a69aa2365e9a50727a358e630822926",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat08.11.jpg": {
+    "mtime": 1794130499.881146,
+    "seen": 1796731922.041307,
+    "ast_hash": "86a61f6648be6511d09569866dbc5108",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat09.10.jpg": {
+    "mtime": 1793459323.145733,
+    "seen": 1796731922.041308,
+    "ast_hash": "7fa2636b291e419ffdd6818d8fbdcc98",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat09.11.jpg": {
+    "mtime": 1794228302.744162,
+    "seen": 1796731922.041308,
+    "ast_hash": "d6a86ca93dbefb0c31a95f2d0b6c92b4",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat1-3.11.jpg": {
+    "mtime": 1794659770.175573,
+    "seen": 1796731922.0413089,
+    "ast_hash": "5b89c06adeab3ea5aab0fcdd10c8fe68",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat11.11.jpg": {
+    "mtime": 1794385859.382751,
+    "seen": 1796731922.0413089,
+    "ast_hash": "777435a67d660b8e25dec85e6b52c809",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat13.11.jpg": {
+    "mtime": 1794571020.229765,
+    "seen": 1796731922.0413089,
+    "ast_hash": "7559d4e9ea4e0e7d0c232059c950783a",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat14.jpg": {
+    "mtime": 1789377927.624657,
+    "seen": 1796731922.0413098,
+    "ast_hash": "7ecaf09c0c2a21d46049a8f490196567",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat15.11.jpg": {
+    "mtime": 1794818607.60837,
+    "seen": 1796731922.0413098,
+    "ast_hash": "c664e7a42df7964ec631beb8f7fc685b",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat16.11.jpg": {
+    "mtime": 1794818666.728583,
+    "seen": 1796731922.041311,
+    "ast_hash": "4e0c1985243678f5c456a5595276f7d7",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat18.11.jpg": {
+    "mtime": 1794990677.140157,
+    "seen": 1796731922.041311,
+    "ast_hash": "791cd6b3b645e6e5b1dcc6cee78a9a84",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat20.10.jpg": {
+    "mtime": 1793457921.777019,
+    "seen": 1796731922.041312,
+    "ast_hash": "aaf47fac0ec042e6ccb4b32ee833127a",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat21.10.jpg": {
+    "mtime": 1793457876.557824,
+    "seen": 1796731922.041312,
+    "ast_hash": "d863553b6c07955891135634894bab77",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat22.10.jpg": {
+    "mtime": 1793457863.05501,
+    "seen": 1796731922.041313,
+    "ast_hash": "69adc295bbafc9659dfb54a0a1963ad4",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat24.11.jpg": {
+    "mtime": 1795520383.533687,
+    "seen": 1796731922.041313,
+    "ast_hash": "103d3daeed3cdea3afd27132afa6f312",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat27.11.jpg": {
+    "mtime": 1795774755.422316,
+    "seen": 1796731922.041313,
+    "ast_hash": "847c18ebbc2d4e77cfe85e99d76701e5",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat29.11.jpg": {
+    "mtime": 1795957720.83976,
+    "seen": 1796731922.0413141,
+    "ast_hash": "db01a6f85e5088674cd7321948e8cceb",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrt15.10.jpg": {
+    "mtime": 1793457989.242376,
+    "seen": 1796731922.0413141,
+    "ast_hash": "3b229f76a3b6112818b3fa8704c6e595",
+    "semantic_hash": ""
+  },
+  "Strategy/DPOI.jpg": {
+    "mtime": 1796293963.2937696,
+    "seen": 1796731922.041315,
+    "ast_hash": "6bcd8ffa2fc5e581e4ddf29736b2c9dc",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH-strat08.11.jpg": {
+    "mtime": 1794130305.521279,
+    "seen": 1796731922.041315,
+    "ast_hash": "e3cc8c99609577235271e19d78aaf9c3",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH-strat27.11.jpg": {
+    "mtime": 1795789694.93506,
+    "seen": 1796731922.041316,
+    "ast_hash": "1b94bb7fa01954dfac42286c8aa7791e",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH-strt03.11.jpg": {
+    "mtime": 1793722801.768511,
+    "seen": 1796731922.041316,
+    "ast_hash": "d066c93cfee6a90f71a8df7ff77fa459",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH01.12.jpg": {
+    "mtime": 1796109984.288778,
+    "seen": 1796731922.041316,
+    "ast_hash": "238a265531be962158d05858a6bb9584",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH04.11.jpg": {
+    "mtime": 1793811670.178238,
+    "seen": 1796731922.0413172,
+    "ast_hash": "c18686acdec460ed658a6aaf64d7c3d2",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH04.12.jpg": {
+    "mtime": 1796412343.432046,
+    "seen": 1796731922.0413172,
+    "ast_hash": "d4ce36f0825c1a4428ce6835bf3ebf91",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH05.11.jpg": {
+    "mtime": 1793874624.577311,
+    "seen": 1796731922.041318,
+    "ast_hash": "dca057a1e1e7315946d8fe9e28e9c078",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH06.11.jpg": {
+    "mtime": 1793940187.150027,
+    "seen": 1796731922.041318,
+    "ast_hash": "1b6d71d810133f845a122d8901662bd3",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH07.12.jpg": {
+    "mtime": 1796628509.4587188,
+    "seen": 1796731922.041319,
+    "ast_hash": "86557506784c0ed59944ca5c7d8ae376",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH09.11.jpg": {
+    "mtime": 1794214775.282192,
+    "seen": 1796731922.041319,
+    "ast_hash": "e1fed8bd938dd900aa19a85150371493",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH10.11.jpg": {
+    "mtime": 1794299673.555784,
+    "seen": 1796731922.041319,
+    "ast_hash": "86738e01aefb9cd20f6fbe43f5f423f8",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH11.11.jpg": {
+    "mtime": 1794374177.398439,
+    "seen": 1796731922.0413198,
+    "ast_hash": "c0b722978e840890ab3eb5baee881a32",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH12.11.jpg": {
+    "mtime": 1794475851.41781,
+    "seen": 1796731922.0413198,
+    "ast_hash": "6081b38917f3b394f2172105ce8eec41",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH16.11.jpg": {
+    "mtime": 1794818501.71623,
+    "seen": 1796731922.041321,
+    "ast_hash": "ab4041d50f92f0d0e59dab77c8ae65af",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH17.11.jpg": {
+    "mtime": 1794896579.550936,
+    "seen": 1796731922.041321,
+    "ast_hash": "8c04fb3c37b6702c9b57260e8487155e",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH18.11.jpg": {
+    "mtime": 1794985919.297673,
+    "seen": 1796731922.041322,
+    "ast_hash": "be8c1630b263aeb95fb88ab76005c687",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH19.11.jpg": {
+    "mtime": 1795071950.84035,
+    "seen": 1796731922.041322,
+    "ast_hash": "1501c09d886846ca2cd019c354118fd1",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH20.11.jpg": {
+    "mtime": 1795167261.990187,
+    "seen": 1796731922.041322,
+    "ast_hash": "c0dfeed650cfda80152f49bf3e0777f6",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH23.11.jpg": {
+    "mtime": 1795431128.362742,
+    "seen": 1796731922.041323,
+    "ast_hash": "a83b0bfa7d0cd246ff98d4dc2f758363",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH24.11.jpg": {
+    "mtime": 1795500910.649359,
+    "seen": 1796731922.041323,
+    "ast_hash": "5c274e75f005b6842cc990061269b0ef",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH25.11.jpg": {
+    "mtime": 1795583688.516068,
+    "seen": 1796731922.0413241,
+    "ast_hash": "1aca167dc50a209c93636c63ebefc256",
+    "semantic_hash": ""
+  },
+  "Strategy/ETH26.11.jpg": {
+    "mtime": 1795680262.673615,
+    "seen": 1796731922.0413241,
+    "ast_hash": "5edadc8649d3e7d988715d2e985e0471",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHStrat30.11.jpg": {
+    "mtime": 1796050739.589088,
+    "seen": 1796731922.041325,
+    "ast_hash": "8b2f5c8175b935c183036273033603dd",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat-25.11.jpg": {
+    "mtime": 1795754979.765345,
+    "seen": 1796731922.041325,
+    "ast_hash": "8521e7dc0037b30d77103641ff7f86f6",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat03.11.jpg": {
+    "mtime": 1793689862.457886,
+    "seen": 1796731922.041326,
+    "ast_hash": "432044e4f358da83570dad3b785006d3",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat07.11.jpg": {
+    "mtime": 1794120209.202324,
+    "seen": 1796731922.041326,
+    "ast_hash": "000721d0ff1b09c489bd283251f452a9",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat19.11.jpg": {
+    "mtime": 1795072894.03063,
+    "seen": 1796731922.041326,
+    "ast_hash": "9caf84c31388e5aacc53768b1488451c",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat20.11.jpg": {
+    "mtime": 1795165971.463576,
+    "seen": 1796731922.041327,
+    "ast_hash": "b05e8b5d29ce62e9c35075d1b7607208",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat24.11.jpg": {
+    "mtime": 1795592197.720064,
+    "seen": 1796731922.041327,
+    "ast_hash": "8521e7dc0037b30d77103641ff7f86f6",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat25.11.jpg": {
+    "mtime": 1795594365.978997,
+    "seen": 1796731922.0413282,
+    "ast_hash": "3e4095a473e76a341ae3978188405455",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat26.11.jpg": {
+    "mtime": 1795680481.014659,
+    "seen": 1796731922.0413282,
+    "ast_hash": "ba3aef2deb19796d6f949cef1c16e668",
+    "semantic_hash": ""
+  },
+  "Strategy/ETHstrat27.11.jpg": {
+    "mtime": 1795784999.755491,
+    "seen": 1796731922.041329,
+    "ast_hash": "6dd137d3d6b85ff2b39c3819613c569d",
+    "semantic_hash": ""
+  },
+  "Strategy/H4POI.jpg": {
+    "mtime": 1796293972.1907349,
+    "seen": 1796731922.041329,
+    "ast_hash": "b4c3d0f0aef0ddf7c57fd734a4061ce8",
+    "semantic_hash": ""
+  },
+  "Strategy/Linkstrat08.11.jpg": {
+    "mtime": 1794140299.465438,
+    "seen": 1796731922.0413299,
+    "ast_hash": "ea234f4d8dd3954e44f7d30feef38dcd",
+    "semantic_hash": ""
+  },
+  "Strategy/MarketCapStrat19.11.jpg": {
+    "mtime": 1795092977.474629,
+    "seen": 1796731922.0413299,
+    "ast_hash": "22c895a721844b1efd5d285fe39ef653",
+    "semantic_hash": ""
+  },
+  "Strategy/Solstrat07.11.jpg": {
+    "mtime": 1794120148.911048,
+    "seen": 1796731922.0413299,
+    "ast_hash": "5d6cba4d06c9909f92904c3ffccf84b5",
+    "semantic_hash": ""
+  },
+  "Strategy/USDTDomination17.11.jpg": {
+    "mtime": 1794907415.344268,
+    "seen": 1796731922.041331,
+    "ast_hash": "7b22b30d88426e3de8b3fca54dc0454c",
+    "semantic_hash": ""
+  },
+  "Strategy/WPOI.jpg": {
+    "mtime": 1796293954.8863313,
+    "seen": 1796731922.041331,
+    "ast_hash": "0241ac522bb0f324da50a07abdb1a1ec",
+    "semantic_hash": ""
+  },
+  "Strategy/XAU01.12.jpg": {
+    "mtime": 1796109999.732506,
+    "seen": 1796731922.041332,
+    "ast_hash": "94ac99dcdcad238797261e8187cd9390",
+    "semantic_hash": ""
+  },
+  "Strategy/XAU06.11.jpg": {
+    "mtime": 1793954329.593395,
+    "seen": 1796731922.041332,
+    "ast_hash": "9f68eda550bff3697c10998391bf8435",
+    "semantic_hash": ""
+  },
+  "Strategy/XAU17.11.jpg": {
+    "mtime": 1794896559.802816,
+    "seen": 1796731922.041333,
+    "ast_hash": "27662909e8abb922b76120263924fcfb",
+    "semantic_hash": ""
+  },
+  "Strategy/XAUStrat17.11.jpg": {
+    "mtime": 1794907501.870916,
+    "seen": 1796731922.041333,
+    "ast_hash": "6ebee7663101c6f9137e21c86ca1eea6",
+    "semantic_hash": ""
+  },
+  "Strategy/XAUstart05.11.jpg": {
+    "mtime": 1793882815.072193,
+    "seen": 1796731922.041334,
+    "ast_hash": "89306d61f6a9914dd1f9d998f981a226",
+    "semantic_hash": ""
+  },
+  "Strategy/XAUstrat19.11.jpg": {
+    "mtime": 1795072452.956581,
+    "seen": 1796731922.041334,
+    "ast_hash": "16e19e8542b6d44ea524f25f5d7b0d98",
+    "semantic_hash": ""
+  },
+  "Strategy/ZECstrat19.11.jpg": {
+    "mtime": 1795085168.685516,
+    "seen": 1796731922.041335,
+    "ast_hash": "2c8fb2a1c6278abffe11e2131ade0d90",
+    "semantic_hash": ""
+  },
+  "Strategy/ZecStrat24.11.jpg": {
+    "mtime": 1795519662.674368,
+    "seen": 1796731922.041335,
+    "ast_hash": "e7f57701632e8ae2fa80e0c7143d22ce",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstart06.12.jpg": {
+    "mtime": 1796733368.2062373,
+    "seen": 1796737568.46536,
+    "ast_hash": "1c9688b76cfcddbf9697a55b504aeb69",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat05.12.jpg": {
+    "mtime": 1796733635.1533704,
+    "seen": 1796737568.465368,
+    "ast_hash": "d6504022db079ffb320937365b32e57d",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat07.12.jpg": {
+    "mtime": 1796733909.9283047,
+    "seen": 1796737568.465369,
+    "ast_hash": "1c9688b76cfcddbf9697a55b504aeb69",
+    "semantic_hash": ""
+  },
+  "Strategy/BTCstrat08.12.jpg": {
+    "mtime": 1796733986.0367239,
+    "seen": 1796737568.465371,
+    "ast_hash": "da3c3ae0611b87a3c739496086e0026a",
+    "semantic_hash": ""
+  }
+}

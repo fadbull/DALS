@@ -1,0 +1,1613 @@
+[
+ {
+  "file": "BTC-1strat-18.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-18 11:30",
+  "zones": [
+   {
+    "top": 65526.3,
+    "bottom": 65326.3,
+    "t_left": "left_edge",
+    "color": "orange",
+    "border": "orange",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "персиковая зона с оранжево-коричневой рамкой (у PDH), до правого края; верх обрезан краем графика — top = значение верхнего края окна"
+   }
+  ]
+ },
+ {
+  "file": "BTC-2strat18.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-18 14:37",
+  "zones": []
+ },
+ {
+  "file": "BTC-strat-05.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-11-05 13:01",
+  "zones": [
+   {
+    "top": 81739.9,
+    "bottom": 81146.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "заканчивается на ~2 Ноя 12:00 (не до правого края)"
+   },
+   {
+    "top": 79709.4,
+    "bottom": 79313.5,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "перекрыта 4h FVG; тянется правый край ~(ось UTC+3) 6 Ноя 18:00"
+   },
+   {
+    "top": 78793.2,
+    "bottom": 78476.4,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "тянется правый край ~(ось UTC+3) 6 Ноя 18:00 (у 1H EMA200, обведено)"
+   },
+   {
+    "top": 77786.4,
+    "bottom": 77594.1,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "тянется правый край ~(ось UTC+3) 5 Ноя 06:00"
+   },
+   {
+    "top": 76881.5,
+    "bottom": 76581.7,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "тянется правый край ~(ось UTC+3) 5 Ноя 06:00"
+   },
+   {
+    "top": 76745.7,
+    "bottom": 76134.9,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "none",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "широкая светло-жёлтая до правого края; верх по зелёной линии; низ обрезан нижним краем графика (bottom = край окна)"
+   }
+  ]
+ },
+ {
+  "file": "BTC-strat-18.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-18 11:25",
+  "zones": [
+   {
+    "top": 65449.0,
+    "bottom": 65323.6,
+    "t_left": "left_edge",
+    "color": "orange",
+    "border": "orange",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "персиковая зона (у PDH), правый край ~(ось UTC+3) 18 Ноя 17:00, верх обрезан краем графика"
+   }
+  ]
+ },
+ {
+  "file": "BTC-strat03.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-03 13:46",
+  "zones": [
+   {
+    "top": 78794.1,
+    "bottom": 78480.7,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 3 Ноя 20:00"
+   },
+   {
+    "top": 77787.0,
+    "bottom": 77594.1,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "перекрыта 15m/4h FVG; правый край ~(ось UTC+3) 3 Ноя 20:00"
+   },
+   {
+    "top": 76887.0,
+    "bottom": 76589.6,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 3 Ноя 20:00"
+   }
+  ]
+ },
+ {
+  "file": "BTC-strat09.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-09 15:00",
+  "zones": [
+   {
+    "top": 76599.0,
+    "bottom": 76129.6,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верх ~ на сетке 76600; заканчивается ~09:30 (не до правого края); у надписи 'Слабый хай'"
+   }
+  ]
+ },
+ {
+  "file": "BTC-strat13.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-13 11:01",
+  "zones": [
+   {
+    "top": 66572.3,
+    "bottom": 66388.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "до правого края; низ обрезан нижним краем графика (bottom = край окна, зона ниже)"
+   }
+  ]
+ },
+ {
+  "file": "BTC-strat18.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-11-18 08:00",
+  "zones": [
+   {
+    "top": 66127.5,
+    "bottom": 65321.1,
+    "t_left": "left_edge",
+    "color": "orange",
+    "border": "orange",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "персиковая зона с оранжевой рамкой, до правого края"
+   }
+  ]
+ },
+ {
+  "file": "BTC02.11strat1.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "1",
+  "shot_utc": null,
+  "zones": [
+   {
+    "top": 76903.0,
+    "bottom": 76234.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "мобильный скрин; до правого края; низ обрезан краем графика (bottom = край окна)"
+   }
+  ]
+ },
+ {
+  "file": "BTC11strategy.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-09-11 06:49",
+  "zones": [
+   {
+    "top": 78883.6,
+    "bottom": 78722.6,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 11 Сен 03:00"
+   },
+   {
+    "top": 77815.5,
+    "bottom": 77416.1,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "левый край под зелёной D-зоной, правый край ~(ось UTC+3) 12 Сен 12:00; внутри линии pXWv, lvl, BOS 15"
+   },
+   {
+    "top": 76403.7,
+    "bottom": 75961.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 12 Сен 12:00"
+   }
+  ]
+ },
+ {
+  "file": "BTC15.09Strategy.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "240",
+  "shot_utc": "2026-09-15 03:22",
+  "zones": [
+   {
+    "top": 80467.5,
+    "bottom": 79671.9,
+    "t_left": "2026-08-21 00:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "tag",
+    "src_bottom": "interp",
+    "note": "верх совпадает с линией lvl (плашка 80467,5); правый край ~(ось UTC+3) 7 Сен"
+   },
+   {
+    "top": 78847.3,
+    "bottom": 78485.1,
+    "t_left": "2026-08-21 00:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 16 Сен"
+   },
+   {
+    "top": 77575.8,
+    "bottom": 77329.2,
+    "t_left": "2026-09-08 08:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 16 Сен"
+   },
+   {
+    "top": 76712.7,
+    "bottom": 76466.1,
+    "t_left": "2026-09-10 08:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 14 Сен"
+   }
+  ]
+ },
+ {
+  "file": "BTC15.09Strategy1.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": null,
+  "zones": [
+   {
+    "top": 77582.3,
+    "bottom": 77328.4,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "мобильный скрин; до правого края; калибровка по линии цены 77537,9 и подписи 76400"
+   },
+   {
+    "top": 76707.4,
+    "bottom": 76459.6,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "мобильный скрин; до правого края"
+   }
+  ]
+ },
+ {
+  "file": "BTC15.09Strategy2.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-09-15 07:12",
+  "zones": [
+   {
+    "top": 78668.6,
+    "bottom": 78496.1,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верх обрезан краем графика (top = край окна); правый край ~(ось UTC+3) 15 Сен 15:00"
+   },
+   {
+    "top": 77588.2,
+    "bottom": 77335.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 15 Сен 15:00"
+   },
+   {
+    "top": 76711.8,
+    "bottom": 76462.7,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 15 Сен 15:00"
+   }
+  ]
+ },
+ {
+  "file": "BTC16.09Strategy.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "240",
+  "shot_utc": "2026-09-16 06:16",
+  "zones": [
+   {
+    "top": 80467.5,
+    "bottom": 79585.9,
+    "t_left": "2026-08-21 00:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "tag",
+    "src_bottom": "interp",
+    "note": "верх совпадает с линией lvl (плашка 80467,5); правый край ~(ось UTC+3) 10 Сен"
+   },
+   {
+    "top": 78831.2,
+    "bottom": 78462.9,
+    "t_left": "2026-08-21 00:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 16 Сен"
+   },
+   {
+    "top": 76971.5,
+    "bottom": 76450.4,
+    "t_left": "2026-08-20 20:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 16 Сен"
+   },
+   {
+    "top": 75048.8,
+    "bottom": 72362.5,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "широкая зона до правого края"
+   }
+  ]
+ },
+ {
+  "file": "BTC17.09Strategy.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-09-17 06:46",
+  "zones": [
+   {
+    "top": 76967.9,
+    "bottom": 76462.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "до правого края; перекрыта розовой S-зоной (выглядит персиковой)"
+   },
+   {
+    "top": 75044.0,
+    "bottom": 74326.2,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "до правого края; низ обрезан нижним краем графика (bottom = край окна)"
+   }
+  ]
+ },
+ {
+  "file": "BTC24.09Strategy.jpg",
+  "symbol": "SOLUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-09-24 08:51",
+  "zones": [
+   {
+    "top": 116.13,
+    "bottom": 115.41,
+    "t_left": "2026-09-23 12:55",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 24 Сен 13:30"
+   },
+   {
+    "top": 113.94,
+    "bottom": 113.3,
+    "t_left": "2026-09-23 13:35",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~(ось UTC+3) 24 Сен 13:30"
+   }
+  ]
+ },
+ {
+  "file": "BTCStrat06.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-06 10:49",
+  "zones": []
+ },
+ {
+  "file": "BTCStrat27.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-10-27 10:47",
+  "zones": [
+   {
+    "top": 80273.5,
+    "bottom": 80092.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "tag",
+    "note": "низ совпадает с фиолетовой плашкой 80092,3"
+   },
+   {
+    "top": 79553.6,
+    "bottom": 79314.7,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "file": "BTCStrat29.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "1W",
+  "shot_utc": "2026-10-29 08:24",
+  "zones": [],
+  "note": "Binance, недельный ТФ (1Н); оранжевые только фибо-линии, не прямоугольники"
+ },
+ {
+  "file": "BTCstart13.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-13 07:28",
+  "zones": [
+   {
+    "top": 83113.6,
+    "bottom": 82990.5,
+    "t_left": "2026-10-09 00:30",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верх рядом с плашками 83118,2 (eXDv) и 83111,9 (XWv)"
+   },
+   {
+    "top": 82375.4,
+    "bottom": 82217.7,
+    "t_left": "2026-10-08 00:45",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "file": "BTCstart26.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-10-26 08:42",
+  "zones": [
+   {
+    "top": 81160.6,
+    "bottom": 80924.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "тянется до правой шкалы"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat-05.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "30",
+  "shot_utc": "2026-10-05 06:24",
+  "zones": [
+   {
+    "top": 87231.9,
+    "bottom": 86908.1,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 85205.7,
+    "bottom": 84752.2,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 83226.5,
+    "bottom": 82627.6,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "левая часть перекрыта голубым FVG 1h"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat-05.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "1",
+  "shot_utc": "2026-11-05 10:55",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat-06.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-06 06:46",
+  "zones": [
+   {
+    "top": 87114.1,
+    "bottom": 86666.5,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "шкала логарифмическая; фон перекрыт большим голубым FVG"
+   },
+   {
+    "top": 85114.9,
+    "bottom": 84742.1,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 83221.7,
+    "bottom": null,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": null,
+    "note": "низ за нижним краем графика (<~83090)"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat-15.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "240",
+  "shot_utc": "2026-10-15 06:48",
+  "zones": [
+   {
+    "top": 87120.8,
+    "bottom": 86672.7,
+    "t_left": "2026-09-20 16:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "низ совпадает с линией фибо 1 (86674,2)"
+   },
+   {
+    "top": 85126.8,
+    "bottom": 84734.7,
+    "t_left": "2026-09-20 16:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 83233.6,
+    "bottom": 82830.3,
+    "t_left": "2026-09-20 20:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 80466.6,
+    "bottom": 79604.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "нижняя граница под синей линией 0,618 long; заливка видна до ~79680"
+   },
+   {
+    "top": 78853.4,
+    "bottom": 78494.9,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~20.09"
+   },
+   {
+    "top": 76971.4,
+    "bottom": 76471.8,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~20.09, перекрыта FVG справа"
+   },
+   {
+    "top": 75055.8,
+    "bottom": null,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": null,
+    "note": "низ за нижним краем графика (<~73835)"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat-20.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-20 05:22",
+  "zones": [
+   {
+    "top": 83236.6,
+    "bottom": 82832.9,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верхняя часть перекрыта розовой S-зоной и FVG 1h"
+   },
+   {
+    "top": 81154.0,
+    "bottom": 80680.4,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "тянется до правой шкалы; слева перекрыта синим/серым боксом"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat-24.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-11-24 10:31",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat-26.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-10-26 05:11",
+  "zones": [
+   {
+    "top": 83219.3,
+    "bottom": 82817.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~22.10"
+   },
+   {
+    "top": 81149.3,
+    "bottom": 80918.2,
+    "t_left": "2026-10-22 09:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 80466.0,
+    "bottom": 79591.8,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~24.10; низ рядом с линией 79577,3"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat-27.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-27 06:41",
+  "zones": [
+   {
+    "top": 81241.4,
+    "bottom": 80839.3,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "tag",
+    "src_bottom": "tag",
+    "note": "верх у плашки 81241,4 (interp 81230); низ совпадает с линией SO 80839,3 (interp 80843)"
+   },
+   {
+    "top": 80263.5,
+    "bottom": 80092.3,
+    "t_left": "2026-10-24 09:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "tag",
+    "note": "низ у плашки 80092,3"
+   },
+   {
+    "top": 79548.5,
+    "bottom": 79312.9,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat01.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-01 19:10",
+  "zones": [],
+  "note": "есть бледно-жёлтые подписанные боксы сетапов '#1 stairs' (~77955-77735) и '#2 smt & break' (~78190-77965) — не зоны интереса, не включены"
+ },
+ {
+  "file": "BTCstrat02.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-11-02 07:49",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat03.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "30",
+  "shot_utc": "2026-11-03 06:38",
+  "zones": [
+   {
+    "top": null,
+    "bottom": 80088.8,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": null,
+    "src_bottom": "interp",
+    "note": "верх за верхним краем графика (>~80227); вероятно та же зона 80263/80092; правый край ~30.10"
+   },
+   {
+    "top": 79543.2,
+    "bottom": 79310.5,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~30.10 06:00"
+   },
+   {
+    "top": 78783.1,
+    "bottom": 78474.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верх рядом с плашкой 78774,5"
+   },
+   {
+    "top": 77775.7,
+    "bottom": 77586.6,
+    "t_left": "2026-10-29 15:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 76873.7,
+    "bottom": 76582.8,
+    "t_left": "2026-10-29 15:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat05.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-05 15:57",
+  "zones": [
+   {
+    "top": 87228.0,
+    "bottom": 86908.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верхняя зона у края графика; шкала логарифмическая (log-интерполяция по 13 опорам, rms ~3$)"
+   },
+   {
+    "top": 85213.0,
+    "bottom": 84740.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "tag",
+    "note": "низ — серая подпись 84740,0 на шкале у рамки (интерп. 84756)"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat05.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": null,
+  "shot_date": "2026-11-05",
+  "zones": [],
+  "note": "мобильный скрин без шапки (09:59 по телефону); есть только узкие вертикальные бежевые полосы (подсветка времени), горизонтальных жёлтых зон нет"
+ },
+ {
+  "file": "BTCstrat06.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-06 16:36",
+  "zones": [
+   {
+    "top": 87112.0,
+    "bottom": 86667.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край рамки ~x1111, не до шкалы"
+   },
+   {
+    "top": 85117.0,
+    "bottom": 84742.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "та же зона, что 85120/84745 на 07.10 и 08.10"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat07.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-10-07 05:18",
+  "zones": [
+   {
+    "top": 87121.0,
+    "bottom": 86667.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "шкала логарифмическая; калибровка по 10 линиям фибо (rms ~3$)"
+   },
+   {
+    "top": 85121.0,
+    "bottom": 84747.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   },
+   {
+    "top": 83231.0,
+    "bottom": 82639.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верхняя часть перекрыта зеленоватой заливкой"
+   },
+   {
+    "top": 82437.0,
+    "bottom": null,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": null,
+    "note": "видна жёлтая полоса 82437-82284, ниже перекрыта оранжевой зоной и краем панели; по 08.10 низ ≈81262"
+   },
+   {
+    "top": 82284.0,
+    "bottom": 81685.0,
+    "t_left": "left_edge",
+    "color": "orange",
+    "border": "none",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "низ обрезан краем панели (реальный низ ниже 81685); по 08.10 оранжевая 82286/81472"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat08.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-08 06:40",
+  "zones": [
+   {
+    "top": 87118.0,
+    "bottom": 86659.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~x704; шкала линейная"
+   },
+   {
+    "top": 85110.0,
+    "bottom": 84742.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "перекрыта fvg 1h; рядом lvl 85080.5 и 84907.7"
+   },
+   {
+    "top": 83219.0,
+    "bottom": 82641.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~x704"
+   },
+   {
+    "top": 82431.0,
+    "bottom": 81262.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~x985; внутри оранжевая зона 82286-81472"
+   },
+   {
+    "top": 82286.0,
+    "bottom": 81472.0,
+    "t_left": "left_edge",
+    "color": "orange",
+    "border": "none",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "с меткой S; лежит внутри жёлтой 82431-81262"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat08.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-08 08:14",
+  "zones": [],
+  "note": "только вертикальные бежевые полосы (подсветка времени), горизонтальных жёлтых зон нет"
+ },
+ {
+  "file": "BTCstrat09.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-10-09 07:28",
+  "zones": [
+   {
+    "top": 83225.0,
+    "bottom": 82633.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~x1047; шкала линейная (rms ~2$)"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat09.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-09 12:42",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat1-3.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-13 13:52",
+  "zones": [],
+  "note": "оранжевый вертикальный прямоугольник — подсветка сессии NY, не зона"
+ },
+ {
+  "file": "BTCstrat11.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "30",
+  "shot_utc": "2026-11-11 07:54",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat13.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-13 10:44",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat14.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-09-14 03:35",
+  "zones": [
+   {
+    "top": 78844.0,
+    "bottom": 78516.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "дата шапки — Сен 14, 2026; шкала линейная (rms ~2$, проверка: линия 75529 -> 75526)"
+   },
+   {
+    "top": 77574.0,
+    "bottom": 77325.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "низ рядом с eXDv 77342.4"
+   },
+   {
+    "top": 76705.0,
+    "bottom": 76459.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat15.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "3",
+  "shot_utc": null,
+  "shot_date": "2026-11-15",
+  "zones": [
+   {
+    "top": null,
+    "top_min": 66558.0,
+    "bottom": 64707.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": null,
+    "src_bottom": "interp",
+    "note": "мобильный скрин (17:31 по телефону); верх выше видимой области (>66558); внутри зелёная линия 64936"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat16.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "5",
+  "shot_utc": null,
+  "shot_date": "2026-11-16",
+  "zones": [
+   {
+    "top": null,
+    "top_min": 66398.0,
+    "bottom": 64707.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": null,
+    "src_bottom": "interp",
+    "note": "скрин с iPad (10:06 по устройству); верх выше видимой области; внутри зелёная линия 64939; та же зона, что на 15.11"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat18.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": null,
+  "shot_date": "2026-11-18",
+  "zones": [],
+  "note": "заголовок «Bitcoin / TetherUS» (возможно спот, не perpetual); жёлтых зон нет"
+ },
+ {
+  "file": "BTCstrat20.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-10-20 14:12",
+  "zones": [
+   {
+    "top": 83233.0,
+    "bottom": 82836.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "частично перекрыта S и 1h FVG; низ совпадает с линией 2pXWv 82834.8; шкала линейная (rms ~3$)"
+   },
+   {
+    "top": 81164.0,
+    "bottom": 80687.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~x1018; левая часть под серым прямоугольником; низ совпадает с XWv 80688.3"
+   },
+   {
+    "top": 80477.0,
+    "bottom": null,
+    "bottom_max": 79889.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": null,
+    "note": "низ обрезан краем панели; на 21.10 низ 79592"
+   },
+   {
+    "top": 82187.0,
+    "bottom": 82118.0,
+    "t_left": "2026-10-19 07:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "малый прямоугольник, ограничен справа (~20.10 13:00 UTC), не тянется до края"
+   },
+   {
+    "top": 81825.0,
+    "bottom": 81748.0,
+    "t_left": "2026-10-19 12:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "малый прямоугольник, ограничен справа; под голубой заливкой"
+   },
+   {
+    "top": 81397.0,
+    "bottom": 81237.0,
+    "t_left": "2026-10-19 20:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "малый прямоугольник, ограничен справа; под голубой заливкой"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat21.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-10-21 06:06",
+  "zones": [
+   {
+    "top": 83235.0,
+    "bottom": 82828.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "шкала линейная (rms ~3$); правый край ~x990"
+   },
+   {
+    "top": 81159.0,
+    "bottom": 80681.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "правый край ~x807; перекрывается с зелёной D"
+   },
+   {
+    "top": 80467.0,
+    "bottom": 79592.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "низ в 2px над lvl 79577.3"
+   },
+   {
+    "top": 82217.0,
+    "bottom": 82105.0,
+    "t_left": "2026-10-19 07:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "малый прямоугольник, ограничен справа; на 20.10 82187/82118"
+   },
+   {
+    "top": 81826.0,
+    "bottom": 81739.0,
+    "t_left": "2026-10-19 12:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "малый прямоугольник, ограничен справа"
+   },
+   {
+    "top": 81393.0,
+    "bottom": 81236.0,
+    "t_left": "2026-10-19 20:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "малый прямоугольник, ограничен справа"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat22.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "240",
+  "shot_utc": null,
+  "note": "Скрин с телефона (статус-бар 08:56), дата 2026-10-22 из имени файла. Правая шкала целиком закрыта стопкой смещённых тегов, поэтому шкала восстановлена по сетке: шаг сетки 1000 = 61.31 px, 83000 на y=560.5 (проверка: линия цены 82643.4 на y=582.3, Fib 1 '(870..)' на y≈314). Все зоны с тонкой зелёной рамкой, обрываются на x≈320 (≈24.10), а не у края графика.",
+  "zones": [
+   {
+    "top": 87124.0,
+    "bottom": 86423.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "внутри подпись 'fvg' и пунктир"
+   },
+   {
+    "top": 83238.0,
+    "bottom": 82840.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "сверху синий пунктир; цена 82643 чуть ниже зоны"
+   },
+   {
+    "top": 81169.0,
+    "bottom": 80688.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "узкая, правый край x≈274 (раньше остальных), слева перекрыта серым боксом 'Fib 1d', рядом метка D и 'fvg 1h'"
+   },
+   {
+    "top": 80473.0,
+    "bottom": 79599.0,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "левая часть перекрыта серо-голубым боксом 'Fib 1d'; низ совпадает с низом фиолетового диапазона (±1px)"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrat24.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-11-24 10:23",
+  "zones": []
+ },
+ {
+  "file": "BTCstrat27.11.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-11-27 07:08",
+  "note": "Шкала логарифмическая; интерполяция по линиям сетки 65000(y236.7)/64000(y268.2)/63000(y300.2)/62000(y333.6).",
+  "zones": [
+   {
+    "top": 64059.0,
+    "bottom": 62242.0,
+    "t_left": "2026-11-14 12:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "тянется до x≈1095 (≈29.11); верх перекрыт бирюзовой FVG-зоной, справа внутри BPR/fvg 1h и S; теги 62878.9/62453.4/61978.8 смещены и с границами не совпадают"
+   }
+  ]
+ },
+ {
+  "file": "BTCstrt15.10.jpg",
+  "symbol": "BTCUSDT",
+  "chart_tf": "1",
+  "shot_utc": "2026-10-15 14:12",
+  "note": "Бежевый бокс 15:00-17:20 (UTC+3) — сессионный бокс индикатора (NY 08:00-11:00), не зона интереса; не включён.",
+  "zones": []
+ },
+ {
+  "file": "ETH-strat08.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-08 08:03",
+  "note": "Только бежевые вертикальные сессионные боксы; жёлтых зон нет.",
+  "zones": []
+ },
+ {
+  "file": "ETH-strat27.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-27 14:27",
+  "note": "Бежевый бокс с оранжевой рамкой 16:00-17:30 (UTC+3) — сессионный бокс; не включён.",
+  "zones": []
+ },
+ {
+  "file": "ETH-strt03.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "1",
+  "shot_utc": "2026-11-03 15:10",
+  "note": "Весь фон слева до последней свечи жёлто-бежевый (верх насыщеннее до y≈268, ниже светлее) — это бокс индикатора KZP [TFO] (сессия NY с 08:00 NY), заканчивается на текущей свече; не зона интереса, не включён.",
+  "zones": []
+ },
+ {
+  "file": "ETHstrat03.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "60",
+  "shot_utc": "2026-11-03 07:06",
+  "note": "Шкала линейная, сетка 20$ ≈ 39.6px (2320@215.6, 2300@255.0, 2280@294.2, 2260@334.2, 2220@414.0, 2200@453.6). Все три зоны обрываются на x≈1035 (≈4.11 12:00 UTC+3).",
+  "zones": [
+   {
+    "top": 2308.6,
+    "bottom": 2291.5,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "внутри Fib 0.618 (2299.74)"
+   },
+   {
+    "top": 2262.1,
+    "bottom": 2252.6,
+    "t_left": "2026-10-29 22:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "внутри Fib 0.382 (2251.01 у нижней рамки); левый край x=289"
+   },
+   {
+    "top": 2209.9,
+    "bottom": 2194.1,
+    "t_left": "2026-10-28 19:00",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "левый край x=135; цель стрелок вниз"
+   }
+  ]
+ },
+ {
+  "file": "ETHstrat07.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "1",
+  "shot_utc": "2026-11-07 15:59",
+  "note": "Бежевый бокс 15:00-19:00 (UTC+3) — сессионный бокс; не включён.",
+  "zones": []
+ },
+ {
+  "file": "ETHstrat19.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-19 05:39",
+  "note": "Только узкие бежевые вертикальные сессионные боксы.",
+  "zones": []
+ },
+ {
+  "file": "ETHstrat20.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "15",
+  "shot_utc": "2026-11-20 09:11",
+  "note": "Только узкие бежевые вертикальные сессионные боксы.",
+  "zones": []
+ },
+ {
+  "file": "ETHstrat24.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "5",
+  "shot_utc": null,
+  "note": "Скрин с телефона, статус-бар 10:02 (последняя свеча 24.11 ≈10:00 UTC+3). Шкала линейная: 1840@254.4, 1820@322.5, 1800@390.1, 1780@457.5, 1720@659.5, 1660@861.6. Дубликат ETHstrat-25.11.jpg.",
+  "zones": [
+   {
+    "top": 1874.5,
+    "bottom": 1833.5,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "верх у самого верхнего края графика, тег верхней границы закрыт кнопкой; тег 1835.36 на 6px выше нижней рамки — не её"
+   },
+   {
+    "top": 1716.6,
+    "bottom": 1680.53,
+    "t_left": "left_edge",
+    "color": "yellow",
+    "border": "green",
+    "src_top": "interp",
+    "src_bottom": "tag",
+    "note": "интерп. низа 1680.7 совпадает с тегом 1680.53; внутри текущая цена 1699.14"
+   }
+  ]
+ },
+ {
+  "file": "ETHstrat25.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "3",
+  "shot_utc": null,
+  "note": "Скрин с телефона (статус-бар 11:10); жёлтых зон нет.",
+  "zones": []
+ },
+ {
+  "file": "ETHstrat26.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-11-26 07:50",
+  "zones": []
+ },
+ {
+  "file": "ETHstrat27.11.jpg",
+  "symbol": "ETHUSDT",
+  "chart_tf": "5",
+  "shot_utc": "2026-11-27 06:24",
+  "zones": [
+   {
+    "top": null,
+    "bottom": 1774.9,
+    "t_left": "left_edge",
+    "color": "orange",
+    "border": "orange",
+    "src_top": "interp",
+    "src_bottom": "interp",
+    "note": "персиково-оранжевая зона с оранжевой нижней рамкой, тянется вправо до шкалы; верх выше верхнего края графика (>1831); внутри уровни W1 1805.69 и бирюзовый пунктир ≈1811; может быть S-зоной светлого оттенка"
+   }
+  ]
+ },
+ {
+  "file": "Solstrat07.11.jpg",
+  "symbol": "SOLUSDT",
+  "chart_tf": "3",
+  "shot_utc": "2026-11-07 20:31",
+  "note": "Бежевый бокс 15:00-19:00 (UTC+3) — сессионный бокс; не включён.",
+  "zones": []
+ }
+]

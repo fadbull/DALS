@@ -1,0 +1,475 @@
+//@version=6
+indicator("Algorithmic Levels v19.2", overlay=true, 
+     max_lines_count=500, max_labels_count=500, max_bars_back=5000)
+
+// ═══════════════════════════════════════════════════════════════════
+//  📖 ЧТО ДЕЛАЕТ
+// ═══════════════════════════════════════════════════════════════════
+//  6 семейств алгоритмических уровней на BTC.
+//  Каждое даёт 3 линии: VAH (фиолетовый) / POC (красный) / VAL (чёрный).
+//
+//  v19.2 FIXES:
+//    ✅ XWv POC — убран баг frozen (показывал мусор 60314)
+//    ✅ XDv — теперь POC/VAH/VAL не могут совпадать (clamp)
+//    ✅ 2pXWv VWAP — правильная инициализация
+//    ✅ SAFETY: POC всегда между VAH и VAL
+// ═══════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════
+//  🎨 ЦВЕТА
+// ═══════════════════════════════════════════════════════════════════
+g_color = "🎨 Цвета"
+c_VAH  = input.color(#8800CC, "VAH — фиолетовый", group=g_color, 
+     tooltip="VALUE AREA HIGH (VAH).\nВерхняя граница зоны 70% объёма.\nСопротивление.")
+c_POC  = input.color(#CC0000, "POC — красный", group=g_color, 
+     tooltip="POINT OF CONTROL (POC).\nЦена с максимальным объёмом.\nМагнит для цены.")
+c_VAL  = input.color(#000000, "VAL — чёрный", group=g_color, 
+     tooltip="VALUE AREA LOW (VAL).\nНижняя граница зоны 70% объёма.\nПоддержка.")
+c_VWAP = input.color(#0088FF, "VWAP — синий", group=g_color, 
+     tooltip="VWAP (средневзвешенная по объёму цена).")
+
+// ═══════════════════════════════════════════════════════════════════
+//  📊 XWv
+// ═══════════════════════════════════════════════════════════════════
+g_xwv = "📊 ① XWv — ТЕКУЩАЯ неделя"
+anchor_XWv = input.int(0, "① XWv: начало недели (ч от Mon 00:00 UTC)", 
+     minval=-168, maxval=24, group=g_xwv, 
+     tooltip="📌 Смещение начала недели.\n0 = Mon 00:00 UTC (оптимум).")
+k_atr_XWv_VAH = input.float(0.68, "①-a XWv VAH: k × ATR_daily", 
+     minval=0.1, maxval=2.0, step=0.01, group=g_xwv, 
+     tooltip="📌 VAH = WeeklyVWAP + k × ATR_daily\nОптимум: k = 0.68 (Δ≈35)")
+k_std_2pX_VAH = input.float(0.70, "①-b 2pXWv VAH: k × std_week", 
+     minval=0.1, maxval=2.0, step=0.01, group=g_xwv, 
+     tooltip="📌 2pXWv VAH = VWAP + k × std\nОптимум: k = 0.70")
+
+// ═══════════════════════════════════════════════════════════════════
+//  📊 XDv
+// ═══════════════════════════════════════════════════════════════════
+g_xdv = "📊 ② XDv — ДЕНЬ (rolling)"
+roll_h_XDv = input.int(16, "② XDv: окно расчёта (часов)", 
+     minval=2, maxval=336, group=g_xdv, 
+     tooltip="📌 Окно VP для дня.\n16h = 0.7 дня (оптимум).")
+va_XDv = input.float(40, "②-a XDv: VA%", minval=20, maxval=95, step=1, group=g_xdv, 
+     tooltip="📌 Доля объёма для VAH-VAL.\n40% = узкая (оптимум).")
+min_step_XDv = input.float(30.0, "②-b XDv: минимальный шаг $", 
+     minval=5.0, maxval=200.0, step=5.0, group=g_xdv, 
+     tooltip="📌 МИНИМАЛЬНЫЙ ШАГ bucket'ов.\n\n" +
+     "Предотвращает баг XDv POC = XDv VAL.\n\n" +
+     "Для BTC рекомендуется $30-50.")
+
+// ═══════════════════════════════════════════════════════════════════
+//  📊 eXDv
+// ═══════════════════════════════════════════════════════════════════
+g_exdv = "📊 ③ eXDv — расширенный дневной"
+k_atr_exdv_high = input.float(0.17, "③-a eXDv VAH: k × ATR", 
+     minval=0.05, maxval=1.0, step=0.01, group=g_exdv, 
+     tooltip="📌 VAH = POC + k × ATR.\nPOC = open вчера.\nОптимум k = 0.17.")
+k_atr_exdv_low = input.float(0.15, "③-b eXDv VAL: k × ATR", 
+     minval=0.05, maxval=1.0, step=0.01, group=g_exdv, 
+     tooltip="📌 VAL = POC − k × ATR.\nОптимум k = 0.15.")
+
+// ═══════════════════════════════════════════════════════════════════
+//  📊 tW
+// ═══════════════════════════════════════════════════════════════════
+g_tw = "📊 ④ tW — динамические VWAP"
+show_tW = input.bool(true, "④ Показывать tW", group=g_tw, 
+     tooltip="📌 3 линии VWAP разной длины.")
+L1_h = input.int(96, "④-a tW L1 (часы)", minval=2, maxval=336, group=g_tw)
+L2_h = input.int(48, "④-b tW L2 (часы)", minval=2, maxval=336, group=g_tw)
+L3_h = input.int(42, "④-c tW L3 (часы)", minval=2, maxval=336, group=g_tw)
+
+// ═══════════════════════════════════════════════════════════════════
+//  ✏️ MANUAL OVERRIDE
+// ═══════════════════════════════════════════════════════════════════
+g_manual = "✏️ MANUAL OVERRIDE (0 = авто)"
+ov_tip = "📌 0 = авто, >0 = ваше значение из оригинала"
+ov_XWv_POC = input.float(0, "⑤ XWv POC override", group=g_manual, tooltip=ov_tip)
+ov_XWv_VAL = input.float(0, "⑤-a XWv VAL override", group=g_manual, tooltip=ov_tip)
+ov_pXWv_VAH = input.float(0, "⑥ pXWv VAH override", group=g_manual, tooltip=ov_tip)
+ov_pXWv_POC = input.float(0, "⑥-a pXWv POC override", group=g_manual, tooltip=ov_tip)
+ov_pXWv_VAL = input.float(0, "⑥-b pXWv VAL override", group=g_manual, tooltip=ov_tip)
+ov_2pX_VAH = input.float(0, "⑦ 2pXWv VAH override", group=g_manual, tooltip=ov_tip)
+ov_2pX_POC = input.float(0, "⑦-a 2pXWv POC override", group=g_manual, tooltip=ov_tip)
+ov_2pX_VAL = input.float(0, "⑦-b 2pXWv VAL override", group=g_manual, tooltip=ov_tip)
+
+// ═══════════════════════════════════════════════════════════════════
+//  🖼️ ОТОБРАЖЕНИЕ
+// ═══════════════════════════════════════════════════════════════════
+g_disp = "🖼️ Отображение"
+showLabels = input.bool(true, "⑧ Показывать названия", group=g_disp)
+labelOffBars = input.int(20, "⑨ Смещение (баров)", minval=0, maxval=100, group=g_disp)
+labelOffTicks = input.int(3, "⑩ Смещение (тиков)", minval=0, maxval=50, group=g_disp)
+showXWv = input.bool(true, "⑪ XWv", group=g_disp)
+showpXWv = input.bool(true, "⑫ pXWv", group=g_disp)
+show2pX = input.bool(true, "⑬ 2pXWv", group=g_disp)
+showXDv = input.bool(true, "⑭ XDv", group=g_disp)
+showeXDv = input.bool(true, "⑮ eXDv", group=g_disp)
+
+// ═══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════════════
+getWeekIdx(int t, int ancH) =>
+    int shifted = t + ancH * 3600000
+    int dow = dayofweek(shifted, "UTC")
+    int daysFromMon = dow == 2 ? 0 : (dow == 1 ? 6 : dow - 2)
+    int monday = shifted - daysFromMon * 86400000
+    math.floor(monday / 604800000)
+
+calcVP(float[] prices, float[] volumes, float vaPct) =>
+    float poc = na, float vah = na, float val = na
+    int cnt = array.size(prices)
+    if cnt > 0
+        float maxVol = -1.0
+        int pocIdx = -1
+        for i = 0 to cnt - 1
+            float v = array.get(volumes, i)
+            if v > maxVol
+                maxVol := v
+                pocIdx := i
+        if pocIdx != -1
+            poc := array.get(prices, pocIdx)
+            float totVol = 0.0
+            for i = 0 to cnt - 1
+                totVol += array.get(volumes, i)
+            int[] si = array.sort_indices(prices)
+            int pocS = -1
+            for i = 0 to cnt - 1
+                if array.get(si, i) == pocIdx
+                    pocS := i
+                    break
+            if pocS != -1
+                int lft = pocS, int rgt = pocS
+                float cum = array.get(volumes, array.get(si, pocS))
+                float tgt = totVol * vaPct / 100.0
+                while cum < tgt
+                    bool cL = lft > 0, bool cR = rgt < cnt - 1
+                    if cL and cR
+                        if array.get(volumes, array.get(si, lft-1)) > array.get(volumes, array.get(si, rgt+1))
+                            lft -= 1, cum += array.get(volumes, array.get(si, lft))
+                        else
+                            rgt += 1, cum += array.get(volumes, array.get(si, rgt))
+                    else if cL
+                        lft -= 1, cum += array.get(volumes, array.get(si, lft))
+                    else if cR
+                        rgt += 1, cum += array.get(volumes, array.get(si, rgt))
+                    else
+                        break
+                val := array.get(prices, array.get(si, lft))
+                vah := array.get(prices, array.get(si, rgt))
+    [poc, vah, val]
+
+// ═══════════════════════════════════════════════════════════════════
+//  DAILY TRACKING
+// ═══════════════════════════════════════════════════════════════════
+var float _todayOpen = na
+var float _todayHigh = na
+var float _todayLow = na
+var float _prevDayOpen = na
+
+bool _newDay = ta.change(dayofmonth) != 0 or ta.change(month) != 0
+
+if _newDay
+    _prevDayOpen := _todayOpen
+    _todayOpen := open
+    _todayHigh := high
+    _todayLow := low
+
+if na(_todayOpen)
+    _todayOpen := open
+    _todayHigh := high
+    _todayLow := low
+
+if not _newDay and not na(_todayOpen)
+    _todayHigh := math.max(_todayHigh, high)
+    _todayLow := math.min(_todayLow, low)
+
+// ═══════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════
+var float[] p0_XWv = array.new_float(), var float[] v0_XWv = array.new_float()
+var float XWv_VWAP_pv = 0.0, var float XWv_VWAP_vv = 0.0
+var float XWv_VAH = na, var float XWv_POC = na, var float XWv_VAL = na
+var float XWv_VWAP = na
+
+var float[] p1_XWv = array.new_float(), var float[] v1_XWv = array.new_float()
+var float pXWv_VAH = na, var float pXWv_POC = na, var float pXWv_VAL = na
+var float pXWv_VWAP_pv = 0.0, var float pXWv_VWAP_vv = 0.0
+var float pXWv_VWAP = na
+
+var float[] p2_XWv = array.new_float(), var float[] v2_XWv = array.new_float()
+var float p2XWv_VAH = na, var float p2XWv_POC = na, var float p2XWv_VAL = na
+var float p2XWv_VWAP_pv = 0.0, var float p2XWv_VWAP_vv = 0.0
+var float p2XWv_VWAP = na
+
+var float[] rollp_XDv = array.new_float(), var float[] rollv_XDv = array.new_float()
+var float XDv_VAH = na, var float XDv_POC = na, var float XDv_VAL = na
+
+var float tW_L1 = na, var float tW_L2 = na, var float tW_L3 = na
+var int cur_week_id = na
+var int week_count = 0
+
+atrDaily = request.security(syminfo.tickerid, "D", ta.atr(14), lookahead=barmerge.lookahead_off)
+
+// ═══════════════════════════════════════════════════════════════════
+//  WEEK DETECTION — fixed shift order
+// ═══════════════════════════════════════════════════════════════════
+int thisWeek = getWeekIdx(time, anchor_XWv)
+
+if na(cur_week_id)
+    cur_week_id := thisWeek
+else if thisWeek > cur_week_id
+    int skipped = thisWeek - cur_week_id
+    if skipped == 1
+        // Порядок: p1 → p2 СНАЧАЛА
+        p2_XWv := array.copy(p1_XWv), v2_XWv := array.copy(v1_XWv)
+        p2XWv_VWAP_pv := pXWv_VWAP_pv, p2XWv_VWAP_vv := pXWv_VWAP_vv
+        // Потом p0 → p1
+        p1_XWv := array.copy(p0_XWv), v1_XWv := array.copy(v0_XWv)
+        pXWv_VWAP_pv := XWv_VWAP_pv, pXWv_VWAP_vv := XWv_VWAP_vv
+    else
+        p1_XWv := array.new_float(), v1_XWv := array.new_float()
+        p2_XWv := array.new_float(), v2_XWv := array.new_float()
+        pXWv_VWAP_pv := 0.0, pXWv_VWAP_vv := 0.0
+        p2XWv_VWAP_pv := 0.0, p2XWv_VWAP_vv := 0.0
+    
+    week_count += 1
+    cur_week_id := thisWeek
+    p0_XWv := array.new_float(), v0_XWv := array.new_float()
+    XWv_VWAP_pv := 0.0, XWv_VWAP_vv := 0.0
+
+// Accumulate
+if not na(close) and volume > 0
+    float sw = close * 0.15 / 100
+    float lw = math.round(close / sw) * sw
+    float tp = (high + low + close) / 3
+    if thisWeek == cur_week_id
+        XWv_VWAP_pv += tp * volume
+        XWv_VWAP_vv += volume
+        int ix = array.indexof(p0_XWv, lw)
+        if ix == -1
+            if array.size(p0_XWv) < 3000
+                array.push(p0_XWv, lw), array.push(v0_XWv, volume)
+        else
+            array.set(v0_XWv, ix, array.get(v0_XWv, ix) + volume)
+
+// XWv POC — БЕЗ frozen (v19.1 был баг)
+if array.size(p0_XWv) > 0
+    [a, b, c] = calcVP(p0_XWv, v0_XWv, 70)
+    XWv_POC := a
+
+if XWv_VWAP_vv > 0
+    XWv_VWAP := XWv_VWAP_pv / XWv_VWAP_vv
+
+XWv_VAH := XWv_VWAP + k_atr_XWv_VAH * atrDaily
+XWv_VAL := ta.lowest(hlc3, 7 * 96)
+
+// SAFETY: POC между VAH и VAL
+if not na(XWv_POC) and not na(XWv_VAH) and not na(XWv_VAL)
+    if XWv_POC > XWv_VAH or XWv_POC < XWv_VAL
+        XWv_POC := (XWv_VAH + XWv_VAL) / 2
+
+// pXWv
+if array.size(p1_XWv) > 0
+    [a, b, c] = calcVP(p1_XWv, v1_XWv, 70)
+    pXWv_POC := a, pXWv_VAH := b, pXWv_VAL := c
+if pXWv_VWAP_vv > 0
+    pXWv_VWAP := pXWv_VWAP_pv / pXWv_VWAP_vv
+
+// 2pXWv
+if array.size(p2_XWv) > 0
+    [a, b, c] = calcVP(p2_XWv, v2_XWv, 70)
+    p2XWv_POC := a, p2XWv_VAH := b, p2XWv_VAL := c
+if p2XWv_VWAP_vv > 0
+    p2XWv_VWAP := p2XWv_VWAP_pv / p2XWv_VWAP_vv
+
+// ═══════════════════════════════════════════════════════════════════
+//  ROLLING XDv — фикс с абсолютным шагом
+// ═══════════════════════════════════════════════════════════════════
+array.push(rollp_XDv, close)
+array.push(rollv_XDv, volume)
+int xdvBars = roll_h_XDv * 4
+while array.size(rollp_XDv) > xdvBars
+    array.shift(rollp_XDv)
+    array.shift(rollv_XDv)
+
+if array.size(rollp_XDv) > 5
+    float[] xdv_uniq = array.new_float()
+    float[] xdv_vols = array.new_float()
+    for i = 0 to array.size(rollp_XDv) - 1
+        float c = array.get(rollp_XDv, i)
+        float v = array.get(rollv_XDv, i)
+        // ✅ ИСПОЛЬЗУЕМ АБСОЛЮТНЫЙ ШАГ (не относительный)
+        float stepAbs = min_step_XDv
+        float bucket = math.round(c / stepAbs) * stepAbs
+        int idx = array.indexof(xdv_uniq, bucket)
+        if idx == -1
+            array.push(xdv_uniq, bucket)
+            array.push(xdv_vols, v)
+        else
+            array.set(xdv_vols, idx, array.get(xdv_vols, idx) + v)
+    [a, b, c] = calcVP(xdv_uniq, xdv_vols, va_XDv)
+    XDv_POC := a, XDv_VAH := b, XDv_VAL := c
+    
+    // SAFETY: POC между VAH и VAL
+    if not na(XDv_POC) and not na(XDv_VAH) and not na(XDv_VAL)
+        if XDv_POC >= XDv_VAH
+            XDv_POC := XDv_VAH - min_step_XDv
+        if XDv_POC <= XDv_VAL
+            XDv_POC := XDv_VAL + min_step_XDv
+
+// ═══════════════════════════════════════════════════════════════════
+//  eXDv
+// ═══════════════════════════════════════════════════════════════════
+float eXDv_POC_calc = _prevDayOpen
+float eXDv_VAH_calc = _prevDayOpen + k_atr_exdv_high * atrDaily
+float eXDv_VAL_calc = _prevDayOpen - k_atr_exdv_low * atrDaily
+
+// ═══════════════════════════════════════════════════════════════════
+//  tW
+// ═══════════════════════════════════════════════════════════════════
+float pv1 = ta.sma(hlc3 * volume, L1_h * 4)
+float vv1 = ta.sma(volume, L1_h * 4)
+float pv2 = ta.sma(hlc3 * volume, L2_h * 4)
+float vv2 = ta.sma(volume, L2_h * 4)
+float pv3 = ta.sma(hlc3 * volume, L3_h * 4)
+float vv3 = ta.sma(volume, L3_h * 4)
+tW_L1 := vv1 > 0 ? pv1 / vv1 : na
+tW_L2 := vv2 > 0 ? pv2 / vv2 : na
+tW_L3 := vv3 > 0 ? pv3 / vv3 : na
+
+// ═══════════════════════════════════════════════════════════════════
+//  OVERRIDES
+// ═══════════════════════════════════════════════════════════════════
+float XWv_VAH_f  = XWv_VAH
+float XWv_POC_f  = ov_XWv_POC  > 0 ? ov_XWv_POC  : XWv_POC
+float XWv_VAL_f  = ov_XWv_VAL  > 0 ? ov_XWv_VAL  : XWv_VAL
+float pXWv_VAH_f = ov_pXWv_VAH > 0 ? ov_pXWv_VAH : pXWv_VAH
+float pXWv_POC_f = ov_pXWv_POC > 0 ? ov_pXWv_POC : pXWv_POC
+float pXWv_VAL_f = ov_pXWv_VAL > 0 ? ov_pXWv_VAL : pXWv_VAL
+float p2X_VAH_f  = ov_2pX_VAH  > 0 ? ov_2pX_VAH  : p2XWv_VAH
+float p2X_POC_f  = ov_2pX_POC  > 0 ? ov_2pX_POC  : p2XWv_POC
+float p2X_VAL_f  = ov_2pX_VAL  > 0 ? ov_2pX_VAL  : p2XWv_VAL
+
+// ═══════════════════════════════════════════════════════════════════
+//  DRAWING
+// ═══════════════════════════════════════════════════════════════════
+getLS(string s) => s == "dashed" ? line.style_dashed : s == "dotted" ? line.style_dotted : line.style_solid
+
+drawL(line lid, float lvl, color clr, string style) =>
+    line r = lid
+    if not na(lvl)
+        if na(lid)
+            r := line.new(bar_index - 1, lvl, bar_index, lvl, color=clr, style=getLS(style), width=1, extend=extend.both)
+        else
+            line.set_y1(lid, lvl), line.set_y2(lid, lvl), line.set_color(lid, clr)
+            r := lid
+    else
+        if not na(lid)
+            line.delete(lid)
+        r := na
+    r
+
+drawLbl(label lid, float lvl, color clr, string txt) =>
+    label r = lid
+    if not na(lvl) and showLabels
+        float y = lvl + syminfo.mintick * labelOffTicks
+        if na(lid)
+            r := label.new(bar_index + labelOffBars, y, txt + ": " + str.tostring(lvl, "#.##"), 
+                 xloc=xloc.bar_index, yloc=yloc.price, style=label.style_none, 
+                 textcolor=clr, size=size.small)
+        else
+            label.set_y(lid, y)
+            label.set_text(lid, txt + ": " + str.tostring(lvl, "#.##"))
+            label.set_textcolor(lid, clr)
+            r := lid
+    else
+        if not na(lid)
+            label.delete(lid)
+        r := na
+    r
+
+var line l_XWv_v = na, var line l_XWv_p = na, var line l_XWv_l = na
+var line l_pXWv_v = na, var line l_pXWv_p = na, var line l_pXWv_l = na
+var line l_2pX_v = na, var line l_2pX_p = na, var line l_2pX_l = na
+var line l_XDv_v = na, var line l_XDv_p = na, var line l_XDv_l = na
+var line l_eXDv_v = na, var line l_eXDv_p = na, var line l_eXDv_l = na
+var line l_tW_1 = na, var line l_tW_2 = na, var line l_tW_3 = na
+var label b_XWv_v = na, var label b_XWv_p = na, var label b_XWv_l = na
+var label b_pXWv_v = na, var label b_pXWv_p = na, var label b_pXWv_l = na
+var label b_2pX_v = na, var label b_2pX_p = na, var label b_2pX_l = na
+var label b_XDv_v = na, var label b_XDv_p = na, var label b_XDv_l = na
+var label b_eXDv_v = na, var label b_eXDv_p = na, var label b_eXDv_l = na
+var label b_tW_1 = na, var label b_tW_2 = na, var label b_tW_3 = na
+
+if barstate.islast
+    if showXWv
+        l_XWv_v := drawL(l_XWv_v, XWv_VAH_f, c_VAH, "dotted")
+        b_XWv_v := drawLbl(b_XWv_v, XWv_VAH_f, c_VAH, "XWv VAH")
+        l_XWv_p := drawL(l_XWv_p, XWv_POC_f, c_POC, "dotted")
+        b_XWv_p := drawLbl(b_XWv_p, XWv_POC_f, c_POC, "XWv POC")
+        l_XWv_l := drawL(l_XWv_l, XWv_VAL_f, c_VAL, "dotted")
+        b_XWv_l := drawLbl(b_XWv_l, XWv_VAL_f, c_VAL, "XWv VAL")
+    if showpXWv
+        l_pXWv_v := drawL(l_pXWv_v, pXWv_VAH_f, c_VAH, "dotted")
+        b_pXWv_v := drawLbl(b_pXWv_v, pXWv_VAH_f, c_VAH, "pXWv VAH")
+        l_pXWv_p := drawL(l_pXWv_p, pXWv_POC_f, c_POC, "dotted")
+        b_pXWv_p := drawLbl(b_pXWv_p, pXWv_POC_f, c_POC, "pXWv POC")
+        l_pXWv_l := drawL(l_pXWv_l, pXWv_VAL_f, c_VAL, "dotted")
+        b_pXWv_l := drawLbl(b_pXWv_l, pXWv_VAL_f, c_VAL, "pXWv VAL")
+    if show2pX
+        l_2pX_v := drawL(l_2pX_v, p2X_VAH_f, c_VAH, "dotted")
+        b_2pX_v := drawLbl(b_2pX_v, p2X_VAH_f, c_VAH, "2pXWv VAH")
+        l_2pX_p := drawL(l_2pX_p, p2X_POC_f, c_POC, "dotted")
+        b_2pX_p := drawLbl(b_2pX_p, p2X_POC_f, c_POC, "2pXWv POC")
+        l_2pX_l := drawL(l_2pX_l, p2X_VAL_f, c_VAL, "dotted")
+        b_2pX_l := drawLbl(b_2pX_l, p2X_VAL_f, c_VAL, "2pXWv VAL")
+    if showXDv
+        l_XDv_v := drawL(l_XDv_v, XDv_VAH, c_VAH, "dotted")
+        b_XDv_v := drawLbl(b_XDv_v, XDv_VAH, c_VAH, "XDv VAH")
+        l_XDv_p := drawL(l_XDv_p, XDv_POC, c_POC, "dotted")
+        b_XDv_p := drawLbl(b_XDv_p, XDv_POC, c_POC, "XDv POC")
+        l_XDv_l := drawL(l_XDv_l, XDv_VAL, c_VAL, "dotted")
+        b_XDv_l := drawLbl(b_XDv_l, XDv_VAL, c_VAL, "XDv VAL")
+    if showeXDv
+        l_eXDv_v := drawL(l_eXDv_v, eXDv_VAH_calc, c_VAH, "dotted")
+        b_eXDv_v := drawLbl(b_eXDv_v, eXDv_VAH_calc, c_VAH, "eXDv VAH")
+        l_eXDv_p := drawL(l_eXDv_p, eXDv_POC_calc, c_POC, "dotted")
+        b_eXDv_p := drawLbl(b_eXDv_p, eXDv_POC_calc, c_POC, "eXDv POC")
+        l_eXDv_l := drawL(l_eXDv_l, eXDv_VAL_calc, c_VAL, "dotted")
+        b_eXDv_l := drawLbl(b_eXDv_l, eXDv_VAL_calc, c_VAL, "eXDv VAL")
+    if show_tW
+        l_tW_1 := drawL(l_tW_1, tW_L1, c_VWAP, "dashed")
+        b_tW_1 := drawLbl(b_tW_1, tW_L1, c_VWAP, "tW L1")
+        l_tW_2 := drawL(l_tW_2, tW_L2, c_VWAP, "solid")
+        b_tW_2 := drawLbl(b_tW_2, tW_L2, c_VWAP, "tW L2")
+        l_tW_3 := drawL(l_tW_3, tW_L3, c_VWAP, "dashed")
+        b_tW_3 := drawLbl(b_tW_3, tW_L3, c_VWAP, "tW L3")
+
+// ═══════════════════════════════════════════════════════════════════
+//  DATA WINDOW
+// ═══════════════════════════════════════════════════════════════════
+plot(XWv_VAH_f,   "01 XWv VAH",     display=display.data_window)
+plot(XWv_POC_f,   "02 XWv POC",     display=display.data_window)
+plot(XWv_VAL_f,   "03 XWv VAL",     display=display.data_window)
+plot(pXWv_VAH_f,  "04 pXWv VAH",    display=display.data_window)
+plot(pXWv_POC_f,  "05 pXWv POC",    display=display.data_window)
+plot(pXWv_VAL_f,  "06 pXWv VAL",    display=display.data_window)
+plot(p2X_VAH_f,   "07 2pXWv VAH",   display=display.data_window)
+plot(p2X_POC_f,   "08 2pXWv POC",   display=display.data_window)
+plot(p2X_VAL_f,   "09 2pXWv VAL",   display=display.data_window)
+plot(XDv_VAH,     "10 XDv VAH",     display=display.data_window)
+plot(XDv_POC,     "11 XDv POC",     display=display.data_window)
+plot(XDv_VAL,     "12 XDv VAL",     display=display.data_window)
+plot(eXDv_VAH_calc,"13 eXDv VAH",   display=display.data_window)
+plot(eXDv_POC_calc,"14 eXDv POC",   display=display.data_window)
+plot(eXDv_VAL_calc,"15 eXDv VAL",   display=display.data_window)
+plot(tW_L1,       "16 tW L1",       display=display.data_window)
+plot(tW_L2,       "17 tW L2",       display=display.data_window)
+plot(tW_L3,       "18 tW L3",       display=display.data_window)
+plot(XWv_VWAP,    "19 XWv VWAP",    display=display.data_window)
+plot(_prevDayOpen,"20 Prev day open",display=display.data_window)
+plot(atrDaily,    "21 ATR daily",   display=display.data_window)
+plot(pXWv_VWAP,   "22 pXWv VWAP",   display=display.data_window)
+plot(p2XWv_VWAP,  "23 2pXWv VWAP",  display=display.data_window)
+plot(week_count,  "24 Week count",  display=display.data_window)
+plot(close,       "25 Close",       display=display.data_window)
