@@ -41,7 +41,7 @@ def pivots(c: np.ndarray, k: int):
     """Индексы фрактальных хаёв и лоёв (строго выше/ниже k слева, не ниже справа).
     k == RULE33 — структурные вершины по правилу «3 + 3»."""
     if k == RULE33:
-        return pivots_33(c)[:2]
+        return pivots_33(c, lesson3=True)[:2]
     n = len(c)
     hs, ls = [], []
     h, l = c[:, 2], c[:, 3]
@@ -56,8 +56,9 @@ def pivots(c: np.ndarray, k: int):
 # ── правило «3 + 3» (урок «Структура движения цены», ч.1); код — Nemotron, см. .nemotron/
 RULE33 = 33
 
-def pivots_33(c, n_counter: int = 3):
-    """Вершины «3 + n»: n_counter = 3 — структура (урок «Структура»), 2 — вершины для зон интереса (урок POI)."""
+def pivots_33(c, n_counter: int = 3, lesson3: bool = False):
+    """Вершины «3 + n»: n_counter = 3 — структура (урок «Структура»), 2 — вершины для зон интереса (урок POI).
+    lesson3=False — старое правило (бит-в-бит совместимо); lesson3=True — правило урока 3 (раздел 1.1)."""
     n = len(c)
     if n == 0:
         return [], [], {}
@@ -75,55 +76,127 @@ def pivots_33(c, n_counter: int = 3):
             'count': 0,
             'prev_o': None,
             'prev_c': None,
-            'block': None
+            'block': None,
+            'base': None
         }
 
     def step(i, d, st):
         o, cl = O[i], C[i]
         is_red = cl < o
         is_green = cl > o
-        if d == -1:
-            if not is_red:
-                if st['count'] > 0 and st['block'] is not None:
-                    st['count'] = 0
+        if not lesson3:
+            # старая логика — бит в бит
+            if d == -1:
+                if not is_red:
+                    if st['count'] > 0 and st['block'] is not None:
+                        st['count'] = 0
+                        st['block'] = None
+                        return False
+                    if st['count'] > 0:
+                        body_low = min(o, cl)
+                        st['block'] = body_low if st['block'] is None else min(st['block'], body_low)
+                    return False
+                if st['count'] == 0:
+                    st['count'] = 1
+                    st['prev_o'] = o
+                    st['prev_c'] = cl
                     st['block'] = None
                     return False
+                if o < st['prev_o'] and cl < st['prev_c'] and (st['block'] is None or cl < st['block']):
+                    st['count'] += 1
+                    st['prev_o'] = o
+                    st['prev_c'] = cl
+                    st['block'] = None
+                    return st['count'] >= n_counter
+                return False
+            else:
+                if not is_green:
+                    if st['count'] > 0 and st['block'] is not None:
+                        st['count'] = 0
+                        st['block'] = None
+                        return False
+                    if st['count'] > 0:
+                        body_high = max(o, cl)
+                        st['block'] = body_high if st['block'] is None else max(st['block'], body_high)
+                    return False
+                if st['count'] == 0:
+                    st['count'] = 1
+                    st['prev_o'] = o
+                    st['prev_c'] = cl
+                    st['block'] = None
+                    return False
+                if o > st['prev_o'] and cl > st['prev_c'] and (st['block'] is None or cl > st['block']):
+                    st['count'] += 1
+                    st['prev_o'] = o
+                    st['prev_c'] = cl
+                    st['block'] = None
+                    return st['count'] >= n_counter
+                return False
+        # lesson3 == True — правило урока 3 (раздел 1.1)
+        if d == 1:  # серия вверх — зелёные свечи
+            if not is_green:
+                # встречная свеча
                 if st['count'] > 0:
                     body_low = min(o, cl)
-                    st['block'] = body_low if st['block'] is None else min(st['block'], body_low)
+                    if body_low < st['base']:
+                        st['count'] = 0
+                        st['block'] = None
+                        st['base'] = None
+                    else:
+                        body_high = max(o, cl)
+                        st['block'] = body_high if st['block'] is None else max(st['block'], body_high)
                 return False
+            # зелёная свеча
             if st['count'] == 0:
                 st['count'] = 1
-                st['prev_o'] = o
                 st['prev_c'] = cl
+                st['base'] = min(o, cl)
                 st['block'] = None
                 return False
-            if o < st['prev_o'] and cl < st['prev_c'] and (st['block'] is None or cl < st['block']):
+            body_low = min(o, cl)
+            if body_low < st['base']:
+                # тело ниже базы — серия начинается заново с этой свечи
+                st['count'] = 1
+                st['prev_c'] = cl
+                st['base'] = body_low
+                st['block'] = None
+                return False
+            if cl > st['prev_c'] and (st['block'] is None or cl > st['block']):
                 st['count'] += 1
-                st['prev_o'] = o
                 st['prev_c'] = cl
                 st['block'] = None
                 return st['count'] >= n_counter
             return False
-        else:
-            if not is_green:
-                if st['count'] > 0 and st['block'] is not None:
-                    st['count'] = 0
-                    st['block'] = None
-                    return False
+        else:  # d == -1, серия вниз — красные свечи
+            if not is_red:
+                # встречная свеча
                 if st['count'] > 0:
                     body_high = max(o, cl)
-                    st['block'] = body_high if st['block'] is None else max(st['block'], body_high)
+                    if body_high > st['base']:
+                        st['count'] = 0
+                        st['block'] = None
+                        st['base'] = None
+                    else:
+                        body_low = min(o, cl)
+                        st['block'] = body_low if st['block'] is None else min(st['block'], body_low)
                 return False
+            # красная свеча
             if st['count'] == 0:
                 st['count'] = 1
-                st['prev_o'] = o
                 st['prev_c'] = cl
+                st['base'] = max(o, cl)
                 st['block'] = None
                 return False
-            if o > st['prev_o'] and cl > st['prev_c'] and (st['block'] is None or cl > st['block']):
+            body_high = max(o, cl)
+            if body_high > st['base']:
+                # тело выше базы — серия начинается заново с этой свечи
+                st['count'] = 1
+                st['prev_c'] = cl
+                st['base'] = body_high
+                st['block'] = None
+                return False
+            if cl < st['prev_c'] and (st['block'] is None or cl < st['block']):
                 st['count'] += 1
-                st['prev_o'] = o
                 st['prev_c'] = cl
                 st['block'] = None
                 return st['count'] >= n_counter
@@ -206,7 +279,7 @@ def pivots_33(c, n_counter: int = 3):
 
 def pivot_known(c, k):
     if k == RULE33:
-        _, _, known = pivots_33(c)
+        _, _, known = pivots_33(c, lesson3=True)
         return known
     else:
         hs, ls = pivots(c, k)
@@ -306,7 +379,10 @@ def analyze(c: np.ndarray, k: int = 5) -> dict:
             continue
 
         d = trend
-        brk_level = weak if weak is not None else bos
+        # уровень слома — ближний к цене из слабого (SMS) и BoS: слабый хай после
+        # прокола BoS тенью может стоять дальше BoS, а закрытие за BoS — уже слом
+        use_weak = weak is not None and (bos is None or (weak["p"] - bos["p"]) * d > 0)
+        brk_level = weak if use_weak else bos
         if conf is not None and (x - conf["p"]) * d > 0:
             events.append({"type": "Confirm", "dir": "up" if d > 0 else "down", "from": conf, "t": t})
             # новый импульс начинается ПОСЛЕ старого экстремума (свеча самого
@@ -318,7 +394,7 @@ def analyze(c: np.ndarray, k: int = 5) -> dict:
             ref, conf, weak = conf["i"], None, None
         elif brk_level is not None and (x - brk_level["p"]) * d < 0:
             events.append({"type": "BOS", "dir": "down" if d > 0 else "up",
-                           "from": brk_level, "t": t, "sms": weak is not None})
+                           "from": brk_level, "t": t, "sms": use_weak})
             old_bos = bos
             trend = -d
             # начало нового импульса — экстремум между уровнем слома и текущим баром
@@ -327,7 +403,7 @@ def analyze(c: np.ndarray, k: int = 5) -> dict:
             j = seg.start + int(np.argmax(h[seg]) if trend < 0 else np.argmin(l[seg]))
             bos = lvl(j, h[j] if trend < 0 else l[j])
             # после SMS прежний BOS становится Confirm нового тренда (методичка, 3.2)
-            if weak is not None and old_bos is not None and (x - old_bos["p"]) * trend < 0:
+            if use_weak and old_bos is not None and (x - old_bos["p"]) * trend < 0:
                 conf = old_bos
             else:
                 conf = None
@@ -548,6 +624,46 @@ def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80) -
     tls = trendlines(c, zz, trend, k_int)
     izz = zigzag(c, k_int)
     chan = channel_lines(c)
+
+    # Внутренняя структура
+    # внутренняя структура — только внутри текущего отката от внешнего экстремума B
+    # (урок 3, 2.2); по всему ряду внутренний Confirm уходит к внешнему BoS
+    s0 = ext["i"] if ext else 0
+    an_in = analyze(c[s0:], k_int)
+    S0 = lambda x: None if x is None else {"i": x["i"] + s0, "p": x["p"]}  # noqa: E731
+    trend_in = an_in["trend"]
+    inbos = None
+    if trend and trend_in and trend_in != trend and an_in["bos"]:
+        inbos = P(S0(an_in["bos"]))
+
+    in_breaks = []
+    if trend:
+        target_dir = "up" if trend > 0 else "down"
+        # слом inBoS — только после того, как внутренний тренд побывал против внешнего
+        # (первый BOS, запускающий внутренний тренд с нуля, — не слом отката)
+        brks = [e for e in an_in["events"] if e["type"] == "BOS"]
+        ok = [e for j, e in enumerate(brks) if e["dir"] == target_dir and any(b["dir"] != target_dir for b in brks[:j])]
+        for e in ok[-3:]:
+            in_breaks.append({
+                    "type": e["type"],
+                    "dir": e["dir"],
+                    "t0": T(e["from"]["i"] + s0),
+                    "p": e["from"]["p"],
+                    "t1": T(e["t"] + s0),
+                    "sms": bool(e.get("sms"))
+                })
+
+    shift = None
+    if sh is not None:
+        shift = {
+            "t": T(sh["i"]),
+            "p": sh["p"],
+            "dir": sh["dir"],
+            "t_break": None if sh["break"] is None else T(sh["break"]),
+            "p_ext": sh["ext"]["p"],
+            "t_ext": T(sh["ext"]["i"])
+        }
+
     return {
         "channel": [{"kind": t["kind"], "t0": T(t["i0"]), "p0": t["p0"], "t1": T(t["i1"]), "p1": t["p1"],
                      "touches": t["touches"], "t_end": T(t["i_end"]), "p_end": t["p_end"],
@@ -561,11 +677,12 @@ def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80) -
         "bos": P(an["bos"]), "conf": P(an["conf"]), "weak": P(_weak_alive(c, an["weak"], trend)),
         "sms": [{"t": T(s["i"]), "dir": s["dir"], "weak": P(s["weak"])} for s in an["sms"][-10:]],
         "ext": P(ext),
-        "shift": None if sh is None else {"t": T(sh["i"]), "p": sh["p"], "dir": sh["dir"],
-                                         "t_break": None if sh["break"] is None else T(sh["break"])},
+        "shift": shift,
         "zone": zone_of(trend, an["bos"], ext, price),
         "trendlines": [{"kind": t["kind"], "t0": T(t["a"]["i"]), "p0": t["a"]["p"],
                         "t1": T(t["b"]["i"]), "p1": t["b"]["p"],
                         "t_end": T(t["i_end"]), "p_end": t["p_end"],
                         "t_break": None if t["break"] is None else T(t["break"])} for t in tls],
+        "inbos": inbos,
+        "in_breaks": in_breaks,
     }

@@ -1,3 +1,10 @@
 {
-  "15": "test_live_net.py"
+  "1": "test_live.py",
+  "6": "tools_patch_tf.py",
+  "9": "dal_structure.py",
+  "10": "dal_levels.py",
+  "13": "dal_server.py",
+  "15": "json",
+  "53": "Urok3_Struktura.md",
+  "58": "test_live_net.py"
 }

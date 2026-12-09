@@ -1,39 +1,44 @@
 # Graph Report - BTCLevels  (2026-12-09)
 
 ## Corpus Check
-- 245 files · ~138,261 words
+- 65 files · ~136,047 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 24 file(s) not represented in the graph (top: .npz 21, .pine 2, (none) 1)
+- Unclassified: 25 file(s) not represented in the graph (top: .npz 21, (none) 2, .pine 2)
+- WARNING: 25 of 96 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 925 nodes · 1990 edges · 52 communities (43 shown, 9 thin omitted)
+- 935 nodes · 2003 edges · 52 communities (41 shown, 11 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 105 edges (avg confidence: 0.84)
-- Token cost: 140,000 input · 0 output
+- Token cost: 178,235 input · 0 output
+
+## Graph Freshness
+- Built from commit: `bf59125a`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Дашборд app.js
-- Live-поток данных
+- test_live.py
 - UI-тесты Playwright
 - POI (зоны интереса)
 - Движок FibDiv
 - Nemotron CLI
-- Блоки D/S и ликвидность
+- tools_patch_tf.py
 - Разметка Smart Money и бэктест
 - Бэклог дашборда
-- Структура рынка (код)
-- Генератор dal_levels
+- dal_structure.py
+- dal_levels.py
 - Анализ структуры (контекст)
 - Рендер графика
-- Сервер dal_server
+- dal_server.py
 - Nemotron: find_poi_v2
-- Загрузка свечей bt_fetch
+- json
 - FVG-движок
 - UI-тест: настройки
 - FibDiv: правила методички
 - DAL Pine и FibDiv-правила
 - FibDiv: роли и матрёшка
 - DAL-уровни (Volume Profile)
-- Сборка инструментов build_tools
 - Структура: BOS/Confirm
 - FVG и сделки
 - Nemotron: pivots_33
@@ -45,7 +50,6 @@
 - BTC свинг-анализ 1W→1D
 - Киллзоны и модели входа
 - Урок 1: зоны и предвзятость
-- Таймфреймы 1m/3m/1W
 - POI HTF и v2
 - Структура 3+3
 - Встречная Фибо и блоки
@@ -63,18 +67,19 @@
 - Крипто: блоки, Форекс: FVG
 - build_tools
 - last_tf_bar
+- test_live_net.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `test()` - 47 edges
 2. `build_tools()` - 22 edges
-3. `atr()` - 20 edges
-4. `pivots_33()` - 20 edges
+3. `pivots_33()` - 21 edges
+4. `atr()` - 20 edges
 5. `grids_for_tf()` - 19 edges
-6. `LiveFeed` - 18 edges
-7. `pivots()` - 18 edges
-8. `el()` - 18 edges
-9. `FakeBybit` - 18 edges
-10. `find_blocks()` - 17 edges
+6. `pivots()` - 18 edges
+7. `build_structure()` - 18 edges
+8. `FakeBybit` - 18 edges
+9. `LiveFeed` - 18 edges
+10. `el()` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `RULE33 constant and pivot_known` --references--> `pivot_known()`  [INFERRED]
@@ -85,35 +90,35 @@
   .nemotron/answer_struct33_v3.md → dal_structure.py
 - `Fixed Range Volume Profile / POC target` --semantically_similar_to--> `DAL levels = Volume Profile (VAH/POC/VAL) on UTC calendar periods`  [INFERRED] [semantically similar]
   methodology/Metodichka_Struktura.md → ALGORITHM.md
-- `Weekly bar Monday 00:00 UTC alignment` --references--> `last_tf_bar()`  [EXTRACTED]
-  .nemotron/answer_tf.md → dal_live.py
+- `pivots_33 generated code (v1)` --references--> `pivots_33()`  [EXTRACTED]
+  .nemotron/answer_struct33.md → dal_structure.py
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Цели патча таймфреймов 1m/3m/1W** — nemotron_ctx_tf_chart_tfs, nemotron_ctx_tf_last_tf_bar, nemotron_ctx_tf_rebuild_candles, nemotron_ctx_tf_build_tools, nemotron_ctx_tf_dashboard_tflist [EXTRACTED 1.00]
-- **Правила Nemotron-кодогенерации в CLAUDE.md** — claude_md_nemotron_codegen_rule, claude_setup_claude_md_nemotron_codegen_rule, zadacha_find_poi_v2_spec [INFERRED 0.85]
-- **DAL chart overlay rendering flow** — dal_levels_buildseries, dal_levels_drawlevels, dal_levels_drawoverlay, dal_levels_paintlabels [EXTRACTED 1.00]
-- **Order-block family: OB, Demand/Supply, SCOB (matryoshka)** — methodology_metodichka_sms_order_block, methodology_metodichka_sms_demand_supply, methodology_metodichka_sms_scob [EXTRACTED 1.00]
-- **Structure levels BOS/Confirm/SMS/Shift** — methodology_metodichka_struktura_bos, methodology_metodichka_struktura_confirm, methodology_metodichka_struktura_sms, methodology_metodichka_struktura_shift [EXTRACTED 1.00]
-- **Five MTF entry models** — methodology_metodichka_vhodmtf_model1_tdp, methodology_metodichka_vhodmtf_model2_liq_in_fvg, methodology_metodichka_vhodmtf_model3_trendline_break, methodology_metodichka_vhodmtf_model4_ai_divergence, methodology_metodichka_vhodmtf_model5_stupenka [EXTRACTED 1.00]
 - **Логика работы от POI: bias, цели, запрет лонгов, смена роли** — methodology_urok1_zonyinteresa_bias, methodology_urok1_zonyinteresa_tp_targets, methodology_urok1_zonyinteresa_no_long_in_seller_zone, methodology_urok1_zonyinteresa_role_reversal [EXTRACTED 0.95]
 - **Кластер слома структуры (слабая вершина, SMS, BOS, фейк-слом)** — methodology_urok2_struktura_ch1_strong_weak_vertex, methodology_urok2_struktura_ch1_sms, methodology_urok2_struktura_ch1_bos, methodology_urok2_struktura_ch1_fake_break [EXTRACTED 0.95]
-- **Trader trade flow (POI, stop/target, entry model, FTA)** — стратегия_trade_algorithm, стратегия_entry_models, стратегия_fta, стратегия_dal_role [EXTRACTED 1.00]
+- **DAL chart overlay rendering flow** — dal_levels_buildseries, dal_levels_drawlevels, dal_levels_drawoverlay, dal_levels_paintlabels [EXTRACTED 1.00]
+- **Five MTF entry models** — methodology_metodichka_vhodmtf_model1_tdp, methodology_metodichka_vhodmtf_model2_liq_in_fvg, methodology_metodichka_vhodmtf_model3_trendline_break, methodology_metodichka_vhodmtf_model4_ai_divergence, methodology_metodichka_vhodmtf_model5_stupenka [EXTRACTED 1.00]
+- **Цели патча таймфреймов 1m/3m/1W** — nemotron_ctx_tf_chart_tfs, nemotron_ctx_tf_last_tf_bar, nemotron_ctx_tf_rebuild_candles, nemotron_ctx_tf_build_tools, nemotron_ctx_tf_dashboard_tflist [EXTRACTED 1.00]
 - **POI v2 rules from Urok1** — methodology_urok1_poizones_vertex_3plus2, methodology_urok1_poizones_body_not_wick, methodology_urok1_poizones_extreme_poi, methodology_urok1_poizones_vertex_count, algorithm_poi_v2 [EXTRACTED 1.00]
+- **Order-block family: OB, Demand/Supply, SCOB (matryoshka)** — methodology_metodichka_sms_order_block, methodology_metodichka_sms_demand_supply, methodology_metodichka_sms_scob [EXTRACTED 1.00]
+- **Structure levels BOS/Confirm/SMS/Shift** — methodology_metodichka_struktura_bos, methodology_metodichka_struktura_confirm, methodology_metodichka_struktura_sms, methodology_metodichka_struktura_shift [EXTRACTED 1.00]
+- **Trader trade flow (POI, stop/target, entry model, FTA)** — стратегия_trade_algorithm, стратегия_entry_models, стратегия_fta, стратегия_dal_role [EXTRACTED 1.00]
 - **FibDiv grid role system** — algorithm_fibdiv_roles, algorithm_fibdiv_matryoshka, algorithm_fibdiv_rules, algorithm_fibdiv_zero_at_end [INFERRED 0.85]
+- **Правила Nemotron-кодогенерации в CLAUDE.md** — claude_md_nemotron_codegen_rule, claude_setup_claude_md_nemotron_codegen_rule, zadacha_find_poi_v2_spec [INFERRED 0.85]
 - **POI lifecycle: forecast, verify, break, retest** — methodology_urok1_poizones_forecast_zone, methodology_urok1_poizones_verification, methodology_urok1_poizones_breakout_hold, methodology_urok1_poizones_cycle_adaptation [INFERRED 0.85]
 
-## Communities (52 total, 9 thin omitted)
+## Communities (52 total, 11 thin omitted)
 
 ### Community 0 - "Дашборд app.js"
 Cohesion: 0.06
 Nodes (104): Dashboard UX rules (xEnd, label queue, pale fills), api(), applyScale(), applySnapshot(), applyTick(), BK_NAME, boxEnd(), boxMid() (+96 more)
 
-### Community 1 - "Live-поток данных"
+### Community 1 - "test_live.py"
 Cohesion: 0.05
-Nodes (19): Live data pipeline (WS, ws-alt, REST, poll fallback), dal_server.py + dashboard/ (snapshot/tick/status endpoints), LiveFeed, MinuteBook, WSClient, WSClosed, FakeBybit, make_feed() (+11 more)
+Nodes (24): Nemotron answer: add 1m/3m/1W timeframes patch script, patch_file helper (exact single-occurrence replace), TF list (1m,3m,5m,15m,1h,4h,1D,1W), Weekly bar Monday 00:00 UTC alignment, Live data pipeline (WS, ws-alt, REST, poll fallback), dal_server.py + dashboard/ (snapshot/tick/status endpoints), last_tf_bar(), LiveFeed (+16 more)
 
 ### Community 2 - "UI-тесты Playwright"
 Cohesion: 0.06
@@ -125,31 +130,27 @@ Nodes (32): Points of interest (yellow zones, dal_poi.py), atr(), _bodies(), bui
 
 ### Community 4 - "Движок FibDiv"
 Cohesion: 0.08
-Nodes (39): evaluate(), find_impulses(), grid_levels(), grids_for_tf(), add(), parents(), _key(), latest_grid() (+31 more)
+Nodes (38): evaluate(), find_impulses(), grid_levels(), grids_for_tf(), add(), parents(), _key(), latest_grid() (+30 more)
 
 ### Community 5 - "Nemotron CLI"
-Cohesion: 0.09
-Nodes (18): build_client(), build_prompt(), chat_completion(), extract_code(), main(), parse_args(), read_text(), run_script() (+10 more)
-
-### Community 6 - "Блоки D/S и ликвидность"
-Cohesion: 0.09
-Nodes (20): Backtest OB-as-POI setup with placebo, Order blocks D/S (OB, Demand/Supply, SCOB, Breaker), Liquidity: fractals, EQH/EQL, PDH/PDL sweep, Task 4: Blocks D/S, build_blocks(), find_blocks(), _life(), _swept_left() (+12 more)
+Cohesion: 0.13
+Nodes (11): build_client(), build_prompt(), chat_completion(), extract_code(), main(), parse_args(), read_text(), run_script() (+3 more)
 
 ### Community 7 - "Разметка Smart Money и бэктест"
-Cohesion: 0.14
-Nodes (13): Smart Money markup (dal_tools.py), main(), ob_events(), placebo(), resample(), run(), stats(), daily_to_array() (+5 more)
+Cohesion: 0.05
+Nodes (38): Backtest OB-as-POI setup with placebo, Order blocks D/S (OB, Demand/Supply, SCOB, Breaker), Smart Money markup (dal_tools.py), Liquidity: fractals, EQH/EQL, PDH/PDL sweep, Task 4: Blocks D/S, main(), ob_events(), placebo() (+30 more)
 
 ### Community 8 - "Бэклог дашборда"
 Cohesion: 0.08
 Nodes (29): Backlog of dashboard improvements, KandlView UX reference, Seven trader methodichki (source), Task 0: KandlView-style dashboard framework, Task 10: RSI with divergence, Task 11: CME Open and Sunday Open, Task 1: FibDiv, Task 3: Yellow zones of interest (+21 more)
 
-### Community 9 - "Структура рынка (код)"
-Cohesion: 0.16
-Nodes (12): build_structure(), _finish(), _line(), pivots(), running_extreme(), shift_level(), trendlines(), _weak_alive() (+4 more)
+### Community 9 - "dal_structure.py"
+Cohesion: 0.13
+Nodes (14): build_structure(), _finish(), _line(), running_extreme(), shift_level(), trendlines(), _weak_alive(), zigzag() (+6 more)
 
-### Community 10 - "Генератор dal_levels"
-Cohesion: 0.18
-Nodes (11): build_html(), fetch_daily(), fetch_klines(), get_lib(), http_bytes(), main(), resample(), span_label() (+3 more)
+### Community 10 - "dal_levels.py"
+Cohesion: 0.17
+Nodes (12): build_html(), fetch_daily(), fetch_klines(), fetch_tick_size(), get_lib(), http_bytes(), main(), resample() (+4 more)
 
 ### Community 11 - "Анализ структуры (контекст)"
 Cohesion: 0.13
@@ -159,17 +160,17 @@ Nodes (7): analyze(), pivots(), zigzag(), pivot_known(), pivots_33(), pivot_know
 Cohesion: 0.12
 Nodes (19): addBox, addLine, applyScale, bindVerticalPan, buildSeries, DAL levels (VAH/POC/VAL volume profile), DATA (symbols, candles, levels, tools), drawLevels (+11 more)
 
-### Community 13 - "Сервер dal_server"
-Cohesion: 0.19
-Nodes (11): fetch_tick_size(), emit_once(), emitter(), log(), loop(), main(), QuietServer, rebuild_candles() (+3 more)
+### Community 13 - "dal_server.py"
+Cohesion: 0.17
+Nodes (11): load_klines(), emit_once(), emitter(), log(), loop(), main(), QuietServer, rebuild_candles() (+3 more)
 
 ### Community 14 - "Nemotron: find_poi_v2"
-Cohesion: 0.12
-Nodes (8): Nemotron answer: find_poi_v2, Extreme vertex includes shadow in band, find_poi_v2 generated code, Candle step counting for main-direction 3 steps, POI band merging into zones (greedy by lower bound), pivots_33(), find_poi_v2(), test_rule33_needs_three_progressive_candles()
+Cohesion: 0.11
+Nodes (9): Nemotron answer: find_poi_v2, Extreme vertex includes shadow in band, find_poi_v2 generated code, Candle step counting for main-direction 3 steps, POI band merging into zones (greedy by lower bound), pivots_33(), find_poi_v2(), test_rule33_lesson3_counter_candles() (+1 more)
 
-### Community 15 - "Загрузка свечей bt_fetch"
-Cohesion: 0.24
-Nodes (9): fetch5m(), fetch_tf(), get(), fetch_1m(), http_json(), load_klines(), check(), main() (+1 more)
+### Community 15 - "json"
+Cohesion: 0.26
+Nodes (8): fetch5m(), fetch_tf(), get(), free_port(), main(), read_stream(), scenario(), start()
 
 ### Community 16 - "FVG-движок"
 Cohesion: 0.21
@@ -188,12 +189,8 @@ Cohesion: 0.18
 Nodes (10): FibDiv roles main/against/with/fresh, Homework: yellow rectangles with arrows to anchor candle bodies, Higher-timeframe zone priority, matryoshka nesting, High and Low may share one POI corridor; no width limit, No trading when squeezed between opposite zones, Point of Interest (POI) zone, Min vertices: 1 on HTF, 2 on LTF, Урок 2 (часть 1): Структура движения цены, введение (+2 more)
 
 ### Community 21 - "DAL-уровни (Volume Profile)"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (5): compute_levels(), periods(), volume_profile(), ms(), run()
-
-### Community 22 - "Сборка инструментов build_tools"
-Cohesion: 0.17
-Nodes (4): build_fibdiv(), build_tools(), find_fvg(), session_levels()
 
 ### Community 23 - "Структура: BOS/Confirm"
 Cohesion: 0.17
@@ -220,8 +217,8 @@ Cohesion: 0.28
 Nodes (6): Правило базы знаний graphify, Nemotron пишет код (nemotron_cli.py), Nemotron пишет код (если есть nemotron_cli.py), Задача: зоны интереса find_poi_v2, Методичка: Урок 1. Зоны интереса, pivots_33(c, n_counter) интерфейс
 
 ### Community 29 - "Тесты структуры"
-Cohesion: 0.25
-Nodes (6): analyze(), path(), test_build_structure_smoke(), test_confirm_then_bos(), test_labels(), test_sms_weak_low()
+Cohesion: 0.22
+Nodes (6): analyze(), path(), test_break_by_close_after_wick_sweep_of_bos(), test_build_structure_smoke(), test_confirm_then_bos(), test_sms_weak_low()
 
 ### Community 30 - "Страница дашборда"
 Cohesion: 0.22
@@ -238,10 +235,6 @@ Nodes (9): Algorithmic AI levels (strips), Killzone (session overlap), Manipulat
 ### Community 33 - "Урок 1: зоны и предвзятость"
 Cohesion: 0.22
 Nodes (9): Предполагаемая зона в точке остановки импульса, Коридор битвы (верхняя вершина и нижний ретест), Предвзятость (Bias), Подтверждение и адаптация зоны по второму касанию, Импульс против накопления, Запрет лонгов в зоне продавца до пробоя, Зеркальная смена роли зоны (4H чаще чем 1D), Одиночная остановка в импульсе на 1D (+1 more)
-
-### Community 34 - "Таймфреймы 1m/3m/1W"
-Cohesion: 0.33
-Nodes (6): Nemotron answer: add 1m/3m/1W timeframes patch script, patch_file helper (exact single-occurrence replace), TF list (1m,3m,5m,15m,1h,4h,1D,1W), Weekly bar Monday 00:00 UTC alignment, last_tf_bar(), test_last_tf_bar_matches_resample()
 
 ### Community 35 - "POI HTF и v2"
 Cohesion: 0.48
@@ -264,8 +257,8 @@ Cohesion: 0.29
 Nodes (7): Переключение предвзятости после BOS, Слом структуры (BOS), Требования к телам свечей (открытие и закрытие выше/ниже), ДЗ по структуре: маркеры хаев/лоев и линии слома, Правило структурной вершины 3+3, Подозрение на слом (SMS), Сильные и слабые вершины
 
 ### Community 40 - "Трендовый канал"
-Cohesion: 0.33
-Nodes (3): Trend channel replaces liquidity Christmas-tree, channel_lines(), test_channel_lines_rising_support_and_break()
+Cohesion: 0.25
+Nodes (4): Trend channel replaces liquidity Christmas-tree, channel_lines(), pivots(), test_channel_lines_rising_support_and_break()
 
 ### Community 41 - "Урок 2: терминология"
 Cohesion: 0.33
@@ -279,25 +272,29 @@ Nodes (4): FVG / iFVG / BPR, Zone holds until body close beyond; wick pierces al
 Cohesion: 0.40
 Nodes (5): Fractal liquidity, SCOB (Single Candle Order Block), Demand / Supply zones, Scob (single candle order block), Golden rule: target of arrival and target of departure (liquidity)
 
+### Community 58 - "test_live_net.py"
+Cohesion: 0.27
+Nodes (6): fetch_1m(), http_json(), check(), main(), RawBook, run_mode()
+
 ## Knowledge Gaps
-- **91 isolated node(s):** `last_tf_bar (dal_live.py)`, `rebuild_candles (dal_server.py)`, `build_tools (dal_tools.py)`, `Seven trader methodichki (source)`, `Task 1: FibDiv` (+86 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 324 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **91 isolated node(s):** `addBox`, `addLine`, `applyScale`, `bindVerticalPan`, `TradingView Lightweight Charts v4.2.3 (embedded)` (+86 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 330 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `find_poi_v2()` connect `POI (зоны интереса)` to `POI HTF и v2`, `Nemotron: find_poi_v2`, `Разметка Smart Money и бэктест`?**
   _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **What connects `last_tf_bar (dal_live.py)`, `rebuild_candles (dal_server.py)`, `build_tools (dal_tools.py)` to the rest of the system?**
+- **What connects `addBox`, `addLine`, `applyScale` to the rest of the system?**
   _91 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Дашборд app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05750224618149147 - nodes in this community are weakly interconnected._
 - **Why does `POI v2 per Urok1 (find_poi_v2, 3+2 pivots, body bounds)` connect `POI HTF и v2` to `Урок 1: зоны интереса`, `POI (зоны интереса)`, `Структура 3+3`, `FibDiv: роли и матрёшка`?**
   _High betweenness centrality (0.050) - this node is a cross-community bridge._
-- **Should `Live-поток данных` be split into smaller, more focused modules?**
-  _Cohesion score 0.05322947095098994 - nodes in this community are weakly interconnected._
-- **Why does `Backlog of dashboard improvements` connect `Бэклог дашборда` to `Структура 3+3`, `Блоки D/S и ликвидность`?**
+- **Should `test_live.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.050888286660644384 - nodes in this community are weakly interconnected._
+- **Why does `Backlog of dashboard improvements` connect `Бэклог дашборда` to `Структура 3+3`, `Разметка Smart Money и бэктест`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `UI-тесты Playwright` be split into smaller, more focused modules?**
   _Cohesion score 0.06009615384615385 - nodes in this community are weakly interconnected._

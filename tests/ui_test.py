@@ -217,7 +217,7 @@ def structure_toggles(ui):
     for k in ("point", "zigzag", "break", "level"):
         assert k in kinds, f"по умолчанию нет {k}"
     pairs = [("Точки структуры", "point"), ("Линии зигзага", "zigzag"), ("Линии слома", "break"),
-             ("Текущие уровни", "level"), ("Shift", "shift"), ("Трендовый канал", "trendline")]
+             ("Текущие уровни", "level"), ("Shift — ранний", "shift"), ("Трендовый канал", "trendline")]
     for label, kind in pairs:
         ui.reset("60")
         ui.open_settings("structure")

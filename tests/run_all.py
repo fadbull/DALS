@@ -104,7 +104,7 @@ def metrics():
     import numpy as np
     from dal_structure import pivots_33
     D = np.load(os.path.join(HERE, "..", "dal_cache", "BTCUSDT_D.npz"))["k"]
-    hs, ls, _ = pivots_33(D)
+    hs, ls, _ = pivots_33(D, lesson3=True)
     v = [(i, "H") for i in hs] + [(i, "L") for i in ls]
     gt = json.load(open(os.path.join(HERE, "trader_structure_1d.json")))["vertices"]
     day = lambda i: _dt.datetime.utcfromtimestamp(D[i, 0] / 1000).date()                # noqa: E731

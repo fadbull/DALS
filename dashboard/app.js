@@ -36,18 +36,20 @@ const CATALOG = [
      {type:'chips', key:'fam', label:'Периоды'},
      {type:'chips', key:'ln', label:'Линии'},
      {type:'bool', key:'axis', label:'Подписи на ценовой шкале'}]},
-  {id:'structure', name:'Структура (HH/HL, BOS, Confirm, SMS, Shift, премиум/дисконт)', short:'Структура',
+  {id:'structure', name:'Структура (HH/HL, BOS, Confirm, inBoS, SMS, Shift, премиум/дисконт)', short:'Структура',
    defaults:{tf:'chart', swing:'2', points:true, zigzag:true, breaks:true, levels:true, sms:true, shift:true,
-             internal:false, tlGlobal:true, pd:true, table:false},
+             internal:false, tlGlobal:true, pd:true, table:false, inbos:true, shiftPoi:true},
    schema:[
      {type:'select', key:'tf', label:'Таймфрейм', options:[['chart','как на графике'],['5','5м'],['15','15м'],['60','1ч'],['240','4ч'],['1440','Д']]},
      {type:'select', key:'swing', label:'Длина свинга', options:[['2','2 — фрактал 5 свечей, как метки на скринах трейдера'],['5','5 — крупная структура'],['33','3 + 3 — структурные вершины по уроку «Структура» (3 свечи туда, 3 обратно)']]},
      {type:'bool', key:'points', label:'Точки структуры HH / HL / LH / LL'},
      {type:'bool', key:'zigzag', label:'Линии зигзага'},
-     {type:'bool', key:'breaks', label:'Линии слома: BOS и Confirm'},
+     {type:'bool', key:'breaks', label:'Линии слома (Слом) и Confirm'},
      {type:'bool', key:'levels', label:'Текущие уровни BOS / Confirm'},
      {type:'bool', key:'sms', label:'SMS — слабая вершина (цель под снятие)'},
      {type:'bool', key:'shift', label:'Shift — ранний слом текущей ноги'},
+     {type:'bool', key:'shiftPoi', label:'Shift только в зоне интереса старшего ТФ (урок 3: «не брать в воздухе»)'},
+     {type:'bool', key:'inbos', label:'inBoS — внутренний слом коррекции (сигнал конца отката)'},
      {type:'bool', key:'internal', label:'Внутренняя структура (свинг 2)'},
      {type:'bool', key:'tlGlobal', label:'Трендовый канал: поддержка снизу, сопротивление сверху (пробой — вверх/вниз)'},
      {type:'bool', key:'pd', label:'Премиум / дисконт текущего импульса — столбик справа (0.5, OTE, Extreme)'},
@@ -718,7 +720,8 @@ function paintStructure(ctx, T, W, H){
     const col = e.type === 'BOS' ? '#6a1b9a' : '#5d606b';
     hline(ctx, Math.max(0, xa), xb, y, col, e.type === 'BOS' ? [] : [4, 3]);
     rec('structure', {kind: 'break', type: e.type, tf: key});
-    lbl(3, (Math.max(0, xa) + xb) / 2, e.dir === 'up' ? y - 7 : y + 8, e.type + (e.sms ? ' SMS' : ''), col, {align: 'center'});
+    const label = e.type === 'BOS' ? 'Слом' + (e.sms ? ' SMS' : '') : 'Confirm';
+    lbl(3, (Math.max(0, xa) + xb) / 2, e.dir === 'up' ? y - 7 : y + 8, label, col, {align: 'center'});
   });
 
   const lvl = (o, name, col, dash) => {
@@ -737,13 +740,27 @@ function paintStructure(ctx, T, W, H){
     if (!taken) lvl(w, hiSide ? 'слабый хай' : 'слабый лой', '#d50000', [2, 3]);
   }
 
-  if (c.shift && S.shift){
+  if (c.inbos){
+    lvl(S.inbos, 'inBoS', '#1565c0', [3, 3]);
+    (S.in_breaks || []).forEach(e => {
+      const xa = xOfTime(e.t0), xb = xOfTime(e.t1), y = yOf(e.p);
+      if (xa == null || xb == null || y == null || xb < 0) return;
+      hline(ctx, Math.max(0, xa), xb, y, '#1565c0', [3, 3]);
+      rec('structure', {kind: 'inbreak', tf: key});
+      lbl(3, (Math.max(0, xa) + xb) / 2, e.dir === 'up' ? y - 7 : y + 8, 'Слом inBoS', '#1565c0', {align: 'center'});
+    });
+  }
+
+  // урок 3, 5.3: Shift только в POI старшего ТФ
+  const POI_MIN = {'15m':15, '1h':60, '4h':240, '1D':1440, '1W':10080};
+  const shInPoi = sh => sh.p_ext == null || (T.poi || []).some(z => (POI_MIN[z.tf] || 0) > +key && z.lo <= sh.p_ext && sh.p_ext <= z.hi);
+  if (c.shift && S.shift && (!c.shiftPoi || shInPoi(S.shift))){
     const sh = S.shift, x = Math.max(0, xOfTime(sh.t) || 0), y = yOf(sh.p);
     if (y != null){
       const xe = sh.t_break ? xOfTime(sh.t_break) : xEnd(W, 24);
       hline(ctx, x, xe, y, '#ff6d00', [5, 3], 1);
       rec('structure', {kind: 'shift', tf: key});
-      lbl(3, xe - 2, y - 7, sh.t_break ? 'Shift ✓' : 'Shift', '#ff6d00', {align: 'right'});
+      lbl(3, xe - 2, y - 7, (sh.t_break ? 'Shift ✓ ' : 'Shift ') + fmt(sh.p, d.precision), '#ff6d00', {align: 'right'});
     }
   }
 
@@ -930,9 +947,10 @@ function renderFibTable(){
       const cls = !z ? 'zone' : z.name === 'OTE' ? 'go' : z.name === 'до 0.5' ? 'wait' : 'zone';
       return `<tr><td><span class="dot" style="background:${col}"></span>${TF_NAME[k]}</td>` +
              `<td>${S.trend > 0 ? '↑ рост' : '↓ падение'}</td><td><span class="tag ${cls}">${zn}</span></td>` +
-             `<td>${S.bos ? fmt(S.bos.p, d.precision) : '—'}</td></tr>`;
+             `<td>${S.bos ? fmt(S.bos.p, d.precision) : '—'}</td>` +
+             `<td style="color:#1565c0">${S.inbos ? fmt(S.inbos.p, d.precision) : (S.in_breaks || []).length ? 'слом ✓' : '—'}</td></tr>`;
     }).join('');
-    if (rows) parts.push('<table><tr><th>ТФ</th><th>Структура</th><th>Зона</th><th>BOS</th></tr>' + rows + '</table>');
+    if (rows) parts.push('<table><tr><th>ТФ</th><th>Структура</th><th>Зона</th><th>BOS</th><th title="Внутренний слом отката (урок 3): цена — откат идёт, слом ✓ — откат закончен">inBoS</th></tr>' + rows + '</table>');
   }
   if (on('fibdiv') && cfg('fibdiv').table){
     const gs = fibGrids();

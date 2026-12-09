@@ -172,6 +172,67 @@ def test_rule33_needs_three_progressive_candles():
     assert hs == [3] and known[3] == 6, (hs, known)
 
 
+def test_rule33_lesson3_counter_candles():
+    """Урок 3, 1.1: несколько мелких встречных свечей не сбрасывают серию, открытие на
+    одном уровне допустимо; тело ниже базы первой свечи — сброс."""
+    from dal_structure import pivots_33
+    def bar(o, c):
+        return [0, o, max(o, c) + .2, min(o, c) - .2, c, 1]
+    up = [bar(10 + i, 11 + i) for i in range(4)]                       # хай у 14.2
+    # 3 красные, между ними две мелкие зелёные подряд
+    dn = [bar(14, 13), bar(13, 13.2), bar(13.2, 13.4), bar(13.4, 12), bar(12, 11)]
+    c = np.array(up + dn, float)
+    assert not pivots_33(c)[0], "старое правило: две встречные подряд — сброс"
+    hs, _, known = pivots_33(c, lesson3=True)
+    assert hs == [3] and known[3] == 8, (hs, known)
+    # встречная свеча телом выше базы (14) — серия сброшена, хая нет
+    c = np.array(up + [bar(14, 13), bar(13, 14.1), bar(13.4, 12), bar(12.3, 11)], float)
+    assert not pivots_33(c, lesson3=True)[0]
+
+
+def test_inbos_inside_correction():
+    """Урок 3, 2.2: inBoS — последний внутренний хай отката B→C; его пробой — Слом inBoS."""
+    lin = lambda a, b, n: list(np.linspace(a, b, n + 1)[1:])  # noqa: E731
+    up = [100] + lin(100, 120, 8) + lin(120, 108, 8) + lin(108, 135, 8)
+    corr = lin(135, 129, 3) + lin(129, 131, 2) + lin(131, 125, 3) + lin(125, 127, 2) + lin(127, 121, 3) + lin(121, 122, 2)
+    mk = lambda cl: np.array([[i * 60_000, cl[i - 1], max(cl[i - 1], cl[i]) + .1, min(cl[i - 1], cl[i]) - .1, cl[i], 1.0]
+                              for i in range(1, len(cl))], float)  # noqa: E731
+    s = build_structure(mk(up + corr + [122] * 3), k=5, k_int=1)
+    assert s["trend"] == 1 and s["inbos"] and abs(s["inbos"]["p"] - 127.1) < 1e-6 and not s["in_breaks"], s["inbos"]
+    s = build_structure(mk(up + corr + lin(122, 130, 4) + [130] * 3), k=5, k_int=1)
+    assert s["inbos"] is None and s["in_breaks"][-1]["dir"] == "up" and abs(s["in_breaks"][-1]["p"] - 127.1) < 1e-6
+    assert "p_ext" in (s["shift"] or {"p_ext": 0})
+
+
+def test_break_by_close_after_wick_sweep_of_bos():
+    """Прокол BoS тенью ставит слабый хай выше BoS; закрытие за BoS — всё равно слом."""
+    from dal_structure import analyze
+    lin = lambda a, b, n: list(np.linspace(a, b, n + 1)[1:])  # noqa: E731
+    cl = [130] + lin(130, 120, 3) + lin(120, 126, 2) + lin(126, 110, 3) + lin(110, 116, 2) + lin(116, 104, 3) \
+        + lin(104, 108, 2) + lin(108, 103, 2)
+    rows = [[i * 60_000, cl[i - 1], max(cl[i - 1], cl[i]) + .1, min(cl[i - 1], cl[i]) - .1, cl[i], 1.0]
+            for i in range(1, len(cl))]
+    n = len(rows)
+    for j, (o, c, h) in enumerate([(103, 106, 0), (106, 107, 0), (107, 107.5, 109.0), (107.5, 106, 0), (106, 105, 0),
+                                   (105, 106, 0), (106, 108.5, 0), (108.5, 108.7, 0)]):
+        rows.append([(n + j + 1) * 60_000, o, h or max(o, c) + .1, min(o, c) - .1, c, 1.0])
+    a = analyze(np.array(rows, float), 1)
+    last = a["events"][-1]
+    assert a["trend"] == 1 and last["type"] == "BOS" and last["dir"] == "up" and abs(last["from"]["p"] - 108.1) < 1e-6, a["events"][-2:]
+
+
+def test_no_inbos_break_without_internal_counter_trend():
+    """Мелкий откат без внутренней нисходящей структуры — inBoS нет, «Слом inBoS» нет."""
+    lin = lambda a, b, n: list(np.linspace(a, b, n + 1)[1:])  # noqa: E731
+    up = [100] + lin(100, 120, 8) + lin(120, 108, 8) + lin(108, 135, 8)
+    corr = lin(135, 129, 3) + lin(129, 133, 2) + lin(133, 131, 2) + lin(131, 134, 2)
+    cl = up + corr + [134] * 3
+    c = np.array([[i * 60_000, cl[i - 1], max(cl[i - 1], cl[i]) + .1, min(cl[i - 1], cl[i]) - .1, cl[i], 1.0]
+                  for i in range(1, len(cl))], float)
+    s = build_structure(c, k=5, k_int=1)
+    assert s["trend"] == 1 and s["inbos"] is None and s["in_breaks"] == [], s["in_breaks"]
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
