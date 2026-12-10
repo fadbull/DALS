@@ -14,6 +14,15 @@ const FIB_KEY = ['1','0.786','0.705','0.618','0.5','0','-0.18','-0.27','-0.618']
 
 const ROLE_LABEL = {main:'основная', against:'встречная', with:'попутная', fresh:'свежая'};
 const CATALOG = [
+  {id:'candles', name:'Свечи — цвет, заливка, поверх разметки', short:'Свечи',
+   defaults:{up:'#089981', down:'#f23645', fill:70, border:'color', onTop:true},
+   schema:[
+     {type:'color', key:'up', label:'Цвет растущей свечи'},
+     {type:'color', key:'down', label:'Цвет падающей свечи'},
+     {type:'range', key:'fill', label:'Заливка тела', min:0, max:100, step:5, unit:'%'},
+     {type:'select', key:'border', label:'Окантовка и фитиль', options:[['color','цветом свечи'],['dark','тёмная #131722']]},
+     {type:'bool', key:'onTop', label:'Свечи поверх разметки (подписи и зоны не закрывают свечи)'}
+   ]},
   {id:'fibdiv', name:'FibDiv — сетка крупного капитала', short:'FibDiv',
    defaults:{tfMode:'auto', tf:{'1D':true,'4h':true,'1h':true,'15m':true,'5m':true},
              role:{main:true, against:false, with:false, fresh:false},
@@ -103,7 +112,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const LS_KEY = 'dalchart.v9';
 const state = {
   sym: null, tf: '60', side: false, legendCollapsed: false,
-  active: [{id:'poi', vis:true}, {id:'structure', vis:true}, {id:'liq', vis:true}, {id:'blocks', vis:false}, {id:'fvg', vis:true}, {id:'fibdiv', vis:true}, {id:'dal', vis:true}, {id:'sess', vis:true}],
+  active: [{id:'poi', vis:true}, {id:'structure', vis:true}, {id:'liq', vis:true}, {id:'blocks', vis:false}, {id:'fvg', vis:true}, {id:'fibdiv', vis:true}, {id:'dal', vis:true}, {id:'sess', vis:true}, {id:'candles', vis:true}],
   cfg: Object.fromEntries(CATALOG.map(c => [c.id, clone(c.defaults)]))
 };
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -198,9 +207,7 @@ function buildSeries(){
   if (series) chart.removeSeries(series);
   const d = cur();
   series = chart.addCandlestickSeries({
-    upColor:'#ffffff', downColor:'#131722',
-    borderUpColor:'#131722', borderDownColor:'#131722',
-    wickUpColor:'#131722', wickDownColor:'#131722',
+    ...candleOpts(),                 // цвета свечей — индикатор «Свечи»
     priceFormat:{type:'price', precision:d.precision, minMove:d.minMove},
     // цвет по последней свече (у белой бычьей свечи метка иначе была бы белой и невидимой)
     lastValueVisible:true, priceLineVisible:true, priceLineWidth:1,
@@ -280,6 +287,74 @@ function pill(ctx, x, y, text, color, align, bg){
 function hexA(hex, a){
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function candleOpts(){
+  if (!on('candles')){
+    return {upColor:'#ffffff', downColor:'#131722', borderUpColor:'#131722', borderDownColor:'#131722', wickUpColor:'#131722', wickDownColor:'#131722'};
+  }
+  const c = cfg('candles'), a = c.fill / 100;
+  const border = c.border === 'color' ? c.up : '#131722';
+  const borderDn = c.border === 'color' ? c.down : '#131722';
+  return {
+    upColor: hexA(c.up, a),
+    downColor: hexA(c.down, a),
+    borderUpColor: border,
+    borderDownColor: borderDn,
+    wickUpColor: border,
+    wickDownColor: borderDn
+  };
+}
+
+function paintCandlesTop(ctx, W, H){
+  if (!on('candles') || !cfg('candles').onTop) return;
+  if (!series) return;
+  const cd = candles(); if (!cd.length) return;
+  const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+  const n = cd.length;
+  const i0 = Math.max(0, Math.floor(r.from));
+  const i1 = Math.min(n - 1, Math.ceil(r.to));
+  const bs = chart.timeScale().options().barSpacing || 6;
+  let bw = Math.max(1, Math.round(bs * 0.8));
+  if (bw > 2) bw |= 1;
+  const o = candleOpts();
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  let drawn = 0;
+  for (let i = i0; i <= i1; i++){
+    const b = cd[i];
+    const x = Math.round(xOfTime(b.time));
+    if (x < -bw || x > W + bw) continue;
+    const yo = yOf(b.open), yc = yOf(b.close), yh = yOf(b.high), yl = yOf(b.low);
+    if (yo == null || yc == null || yh == null || yl == null) continue;
+    const up = b.close >= b.open;
+    const bodyColor = up ? o.upColor : o.downColor;
+    const borderColor = up ? o.borderUpColor : o.borderDownColor;
+    const wickColor = up ? o.wickUpColor : o.wickDownColor;
+    const xc = x + 0.5;
+    ctx.strokeStyle = wickColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(xc, yh);
+    ctx.lineTo(xc, yl);
+    ctx.stroke();
+    const top = Math.round(Math.min(yo, yc));
+    const h = Math.max(1, Math.round(Math.abs(yc - yo)));
+    const left = x - (bw >> 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(left, top, bw, h);
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(left, top, bw, h);
+    if (bw >= 3){
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(left + 0.5, top + 0.5, bw - 1, h - 1);
+    }
+    drawn++;
+  }
+  rec('candles', {n: drawn, onTop: true});
+  ctx.restore();
 }
 
 function plotWidth(w){
@@ -368,8 +443,9 @@ function paint(){
   if (on('fibdiv')) paintFib(ctx, T, W, H);
   if (on('sess')) paintSess(ctx, T, W, H);
   if (on('dal')) paintDal(ctx, W, H);
-  if (typeof paintDrawings === 'function') paintDrawings(ctx, W, H);   // рисунки пользователя (draw.js)
   flushLabels(ctx, W, H);
+  paintCandlesTop(ctx, W, H);        // свечи поверх зон и подписей (индикатор «Свечи»)
+  if (typeof paintDrawings === 'function') paintDrawings(ctx, W, H);   // рисунки пользователя (draw.js) — поверх свечей
   ctx.restore();
 }
 
@@ -945,7 +1021,7 @@ function renderLegend(){
   });
 }
 
-function changed(){ save(); drawLines(); renderLegend(); renderFibTable(); renderSide(); requestPaint(); }
+function changed(){ save(); if (series) series.applyOptions(candleOpts()); drawLines(); renderLegend(); renderFibTable(); renderSide(); requestPaint(); }
 
 function statusTag(s){
   const cls = s.indexOf('набора') >= 0 ? 'go' : s.indexOf('ждём') >= 0 ? 'wait'
@@ -1108,6 +1184,15 @@ function renderSettings(){
         ch.onclick = () => { draft[f.key][k] = !draft[f.key][k]; ch.classList.toggle('on', draft[f.key][k]); };
         chips.appendChild(ch);
       });
+    } else if (f.type === 'color'){
+      row.className = 'row';
+      row.innerHTML = `<span>${f.label}</span><input type="color" value="${draft[f.key]}">`;
+      row.querySelector('input').oninput = e => { draft[f.key] = e.target.value; };
+    } else if (f.type === 'range'){
+      row.className = 'row';
+      row.innerHTML = `<span>${f.label}</span><input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${draft[f.key]}"><b>${draft[f.key]}${f.unit || ''}</b>`;
+      const inp = row.querySelector('input'), out = row.querySelector('b');
+      inp.oninput = e => { draft[f.key] = +e.target.value; out.textContent = draft[f.key] + (f.unit || ''); };
     }
     box.appendChild(row);
   });

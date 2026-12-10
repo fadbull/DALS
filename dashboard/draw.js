@@ -518,6 +518,7 @@
       }
     }
     ctx.restore();
+    drawLabel(ctx, shape, coords, W);
 
     // ручки выделенной фигуры
     if (isSelected) {
@@ -559,6 +560,138 @@
     }
   }
 
+  // --- 1. Подпись к фигуре ---
+  function drawLabel(ctx, shape, coords, W) {
+    if (!shape || !shape.label || shape.kind === 'text') return;
+    if (!coords || coords.length === 0) return;
+
+    const label = String(shape.label);
+    const color = shape.color || '#2962ff';
+    const w = shape.w || 1;
+
+    ctx.save();
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'left';
+
+    const metrics = ctx.measureText(label);
+    const tw = metrics.width;
+    const th = 15; // высота строки ~1.25 * 12
+    const pad = 3;
+
+    let lx, ly, align = 'left', baseline = 'bottom';
+
+    switch (shape.kind) {
+      case 'line':
+      case 'arrow':
+      case 'ray': {
+        const a = coords[0], b = coords[1];
+        lx = (a.x + b.x) / 2;
+        ly = (a.y + b.y) / 2 - 6;
+        align = 'center';
+        baseline = 'bottom';
+        break;
+      }
+      case 'hline': {
+        lx = 8;
+        ly = coords[0].y - 4;
+        align = 'left';
+        baseline = 'bottom';
+        break;
+      }
+      case 'rect': {
+        const a = coords[0], b = coords[1];
+        lx = Math.min(a.x, b.x) + 6;
+        ly = Math.min(a.y, b.y) + 6;
+        align = 'left';
+        baseline = 'top';
+        break;
+      }
+      case 'brush':
+      case 'marker':
+      case 'path': {
+        // самая верхняя точка (минимальный y)
+        let top = coords[0];
+        for (const c of coords) if (c.y < top.y) top = c;
+        lx = top.x;
+        ly = top.y - 6 - (shape.kind === 'marker' ? w / 2 : 0);
+        align = 'left';
+        baseline = 'bottom';
+        break;
+      }
+      default:
+        ctx.restore();
+        return;
+    }
+
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+
+    // подложка
+    const bx = align === 'center' ? lx - tw / 2 - pad : lx - pad;
+    const by = baseline === 'top' ? ly - pad : ly - th - pad;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillRect(bx, by, tw + pad * 2, th + pad * 2);
+
+    // текст
+    ctx.fillStyle = color;
+    ctx.fillText(label, lx, ly);
+    ctx.restore();
+  }
+
+  // --- 2. Клонирование фигуры со сдвигом в пикселях ---
+  function cloneShape(shape, dxPx, dyPx) {
+    const copy = JSON.parse(JSON.stringify(shape));
+    copy.id = uid();
+    if (!copy.pts || !copy.pts.length) return copy;
+
+    const isHline = copy.kind === 'hline';
+    for (const pt of copy.pts) {
+      const x = tToX(pt.t);
+      const y = pToY(pt.p);
+      if (x == null || y == null) continue;
+      const nx = x + dxPx;
+      const ny = y + dyPx;
+      const nt = xToT(nx);
+      const np = yToP(ny);
+      if (nt != null) pt.t = isHline ? pt.t : nt; // hline: время не меняем
+      if (np != null) pt.p = np;
+    }
+    return copy;
+  }
+
+  // --- 3. Буфер обмена ---
+  function copySelected() {
+    const sym = getSym();
+    const arr = ds.shapesBySym[sym] || [];
+    const shape = arr.find(s => s.id === ds.selectedId);
+    if (!shape) return false;
+    ds.clipboard = JSON.parse(JSON.stringify(shape));
+    return true;
+  }
+
+  function pasteClipboard() {
+    if (!ds.clipboard) return null;
+    const shape = cloneShape(ds.clipboard, 20, 20);
+    addShape(shape);
+    // обновить буфер для следующей вставки «лесенкой»
+    ds.clipboard = JSON.parse(JSON.stringify(shape));
+    return shape;
+  }
+
+  function duplicateSelected() {
+    const sym = getSym();
+    const arr = ds.shapesBySym[sym] || [];
+    const shape = arr.find(s => s.id === ds.selectedId);
+    if (!shape) return null;
+    const copy = cloneShape(shape, 20, 20);
+    addShape(copy);
+    return copy;
+  }
+
   // ---------- Отрисовка всего слоя ----------
   window.paintDrawings = function paintDrawings(ctx, W, H) {
     const sym = getSym();
@@ -567,7 +700,7 @@
     for (const sh of arr) {
       const sel = sh.id === ds.selectedId;
       drawShape(ctx, sh, W, H, sel);
-      window.rec?.('draw', { kind: sh.kind, id: sh.id, sel });
+      window.rec?.('draw', { kind: sh.kind, id: sh.id, sel, label: sh.label || '' });
     }
     if (ds.draft) {
       drawShape(ctx, ds.draft, W, H, false);
@@ -822,7 +955,9 @@
     // Удалить
     const delHtml = `<div class="prop-group" style="margin-left:auto"><button class="icon-btn" id="propDel" title="Удалить" aria-label="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>`;
 
-    el.innerHTML = colorHtml + widthHtml + dashHtml + fillHtml + textHtml + alphaHtml + delHtml;
+    const labelHtml = isText ? '' : `<div class="prop-group" style="flex-basis:100%"><input id="propLabel" type="text" placeholder="Подпись" style="width:100%;font-size:11px;padding:2px 4px;border:1px solid var(--line,#ccc);border-radius:3px"></div>`;
+    const copyHtml = `<div class="prop-group"><button class="icon-btn" id="propCopy" title="Копия (Ctrl+C, Ctrl+V)" aria-label="Копия"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>`;
+    el.innerHTML = colorHtml + widthHtml + dashHtml + fillHtml + textHtml + labelHtml + alphaHtml + copyHtml + delHtml;
     el.style.display = 'flex';
 
     // Палитра
@@ -867,10 +1002,14 @@
       if (!paletteOpen) {
         buildPalette();
         palette.style.display = 'grid';
+        // палитра лежит внутри панели — координаты от панели, не от графика
         const rect = swatch.getBoundingClientRect();
+        const pRect = el.getBoundingClientRect();
         const wrapRect = getWrap().getBoundingClientRect();
-        palette.style.left = (rect.left - wrapRect.left) + 'px';
-        palette.style.top = (rect.bottom - wrapRect.top + 4) + 'px';
+        palette.style.left = (rect.left - pRect.left) + 'px';
+        const below = rect.bottom - pRect.top + 4;
+        const fitsBelow = rect.bottom + 4 + palette.offsetHeight <= wrapRect.bottom;
+        palette.style.top = (fitsBelow ? below : rect.top - pRect.top - 4 - palette.offsetHeight) + 'px';
         paletteOpen = true;
       } else {
         palette.style.display = 'none';
@@ -945,6 +1084,19 @@
         removeShape(shape.id);
       }
     });
+
+    // Подпись (у всех, кроме текста): снимок истории — один раз за фокус
+    const labelIn = el.querySelector('#propLabel');
+    if (labelIn) labelIn.value = shape.label || '';
+    let labelHistoryPushed = false;
+    labelIn?.addEventListener('focus', () => { labelHistoryPushed = false; });
+    labelIn?.addEventListener('input', e => {
+      if (!labelHistoryPushed) { pushHistory(); labelHistoryPushed = true; }
+      shape.label = e.target.value;
+      saveShapes();
+      window.requestPaint?.();
+    });
+    el.querySelector('#propCopy')?.addEventListener('click', () => duplicateSelected());
 
     // Альфа
     const alphaIn = el.querySelector('#propAlpha');
@@ -1380,9 +1532,14 @@
       if (ds.tool === 'path') finishPath();
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && ds.selectedId) {
       removeShape(ds.selectedId);
-    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
       e.preventDefault();
       undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyC' && ds.selectedId) {
+      if (copySelected()) e.preventDefault();
+    } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyV' && ds.clipboard) {
+      e.preventDefault();
+      pasteClipboard();
     }
   }
 
