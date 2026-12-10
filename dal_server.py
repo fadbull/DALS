@@ -191,7 +191,15 @@ def emit_once(force: bool = False) -> bool:
     with LOCK:
         dirty = set(BOOK.dirty)
         BOOK.dirty.clear()
+        healed = set(BOOK.healed)
+        BOOK.healed.clear()
         last = {}
+        # сверка докачала старую дыру — пересобрать свечи целиком, клиент возьмёт полный снимок
+        if healed:
+            for sym in healed:
+                if sym in STATE["symbols"] and sym in BARS:
+                    STATE["symbols"][sym]["candles"] = rebuild_candles(sym)
+            STATE["markupRev"] += 1
         for sym in dirty:
             k = BARS.get(sym)
             d = STATE["symbols"].get(sym)
@@ -212,7 +220,7 @@ def emit_once(force: bool = False) -> bool:
                             del arr[:len(arr) - TF_BARS[m]]
                 per[key] = arr[-2:]
             last[sym] = per
-        if dirty:
+        if dirty or healed:
             STATE["ts"] = int(time.time())
         payload = {"ts": STATE["ts"], "markupRev": STATE["markupRev"], "last": last, "live": live_status()}
     if not last and not force:

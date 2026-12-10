@@ -313,6 +313,26 @@ def test_proxy_connect():
     ws.close(); fb.close(); px.close()
 
 
+def test_confirm_rest_heals_hole_after_sleep():
+    """Сон/обрыв: первая сделка после паузы — «сейчас», между ней и прошлой минутой
+    дыра. Сверка с REST должна докачать дыру, а не только последние минуты."""
+    now = int(time.time() * 1000) // 60_000 * 60_000
+    start = now - 300 * 60_000
+    bars = {"BTCUSDT": np.array([[start + i * 60_000, 100, 100, 100, 100, 1.0] for i in range(5)])}
+    feed, book, calls = make_feed([], bars=bars)
+
+    def fetch_1m(sym, a, b, verbose=False):
+        calls["fetch"].append((sym, a, b))
+        t0 = -(-a // 60_000) * 60_000
+        return np.array([[t, 101, 101, 101, 101, 1.0] for t in range(t0, min(b, now) + 1, 60_000)], float)
+    feed.fetch_1m = fetch_1m
+    book.trade("BTCUSDT", now + 500, 105, 1)                   # первая сделка после паузы
+    feed.confirm_rest()
+    t = book.bars["BTCUSDT"][:, 0]
+    assert (np.diff(t) == 60_000).all(), f"дыра осталась: {len(t)} минут, шаги {set(np.diff(t).tolist())}"
+    assert "BTCUSDT" in book.healed, "сервер не узнал, что история изменилась"
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

@@ -175,6 +175,7 @@ class MinuteBook:
         self.lock = lock
         self.dirty: set[str] = set()
         self.last_trade_ts: dict[str, int] = {}
+        self.healed: set[str] = set()   # символы, где сверка докачала старую дыру
 
     def trade(self, sym: str, ts_ms: int, price: float, size: float):
         m = ts_ms // 60_000 * 60_000
@@ -211,6 +212,9 @@ class MinuteBook:
                 self.bars[sym] = rows.copy()
                 self.dirty.add(sym)
                 return
+            # строки раньше хвоста — докачана дыра: свечи графика надо пересобрать целиком
+            if rows[0, 0] < k[-1, 0] - 5 * 60_000:
+                self.healed.add(sym)
             first = rows[0, 0]
             keep = k[k[:, 0] < first]
             tail = k[k[:, 0] > rows[-1, 0]]            # минуты новее подтверждённых — оставить
@@ -271,6 +275,7 @@ class LiveFeed:
         self.stop = threading.Event()
         self._seen: dict[str, list] = {s: [] for s in self.symbols}   # execId недавних сделок
         self._rest_fail = 0
+        self._holes_tried: dict[str, set[int]] = {}   # дыры в минутках, которые уже докачивали
 
     # ── статус для дашборда ──
     def status(self) -> dict:
@@ -289,7 +294,7 @@ class LiveFeed:
         self.errors = (self.errors + [text])[-10:]
 
     # ── докачка/сверка минуток через REST ──
-    def confirm_rest(self, minutes_back: int = 3):
+    def confirm_rest(self, minutes_back: int = 3, lookback_min: int = 1440):
         now = int(time.time() * 1000)
         for sym in self.symbols:
             k = self.book.bars.get(sym)
@@ -297,6 +302,14 @@ class LiveFeed:
                 continue
             # последние минуты (собранные из сделок) заменяем официальными
             since = int(k[-1, 0]) - minutes_back * 60_000
+            # дыры за последние сутки (сон, обрыв связи): докачать с начала самой ранней;
+            # каждую пробуем один раз — бывают законные (биржа закрыта на выходных)
+            t = k[k[:, 0] >= k[-1, 0] - lookback_min * 60_000, 0]
+            tried = self._holes_tried.setdefault(sym, set())
+            holes = [int(h) for h in t[:-1][np.diff(t) > 60_000] if int(h) not in tried]
+            if holes:
+                since = min(since, min(holes))
+                tried.update(holes)
             try:
                 rows = self.fetch_1m(sym, since, now, verbose=False)
             except Exception as exc:                        # noqa: BLE001
