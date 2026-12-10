@@ -20,7 +20,7 @@ dal_structure.py — структура движения цены по мето�
                 свечи, после которой поставлен хай ноги; её лой — Shift
                 (для роста зеркально).
     Зона        положение цены в текущем импульсе BOS → экстремум:
-                до 0.5 / 0.5–0.618 / OTE 0.618–0.786 / глубже 0.786.
+                до 0.5 / OTE 0.5–0.786 / глубже 0.786.
     Трендовые   глобальная — по структурным экстремумам, из которых
                 обновлялась структура; опорная — по экстремумам
                 коррекционной «ёлочки» (внутренняя структура), которые
@@ -330,38 +330,54 @@ def analyze(c: np.ndarray, k: int = 5) -> dict:
     def lvl(i, p):
         return {"i": int(i), "p": float(p)}
 
+    known = pivot_known(c, k)
     by_t: dict[int, list[int]] = {}
-    for i, tk in pivot_known(c, k).items():
+    for i, tk in known.items():
         by_t.setdefault(tk, []).append(i)
+
+    def struct_ext(a: int, b: int, t: int, low: bool) -> dict | None:
+        """Крайняя (min low / max high) вершина с индексом в (a, b], известная к бару t, или None."""
+        cand = ls if low else hs
+        best_i = None
+        best_p = None
+        for i in cand:
+            if a < i <= b and known.get(i, n) <= t:
+                if k != RULE33 and i < k:
+                    continue
+                p = l[i] if low else h[i]
+                if best_i is None or (p < best_p if low else p > best_p):
+                    best_i, best_p = i, p
+        return lvl(best_i, best_p) if best_i is not None else None
+
     for t in range(n):
         for i in sorted(by_t.get(t, ())):        # свинги, ставшие известны на баре t
-          if i >= (0 if k == RULE33 else k):
-            if i in hset:
-                lastH = lvl(i, h[i])
-                if trend == 1:
-                    if conf is None:
-                        if i > ref:
-                            conf = lastH
-                            r0 = min(ref + 1, i)
-                            j = r0 + int(np.argmin(l[r0:i + 1]))
-                            bos = lvl(j, l[j])
-                    elif lastH["p"] < conf["p"] and lastL and lastL["i"] > conf["i"] and weak is None:
-                        weak = lastL                # SMS: лой, из которого не обновили хай
-                        sms.append({"i": lastH["i"], "t_known": t, "dir": "up",
-                                    "weak": lastL, "conf": conf})
-            if i in lset:
-                lastL = lvl(i, l[i])
-                if trend == -1:
-                    if conf is None:
-                        if i > ref:
-                            conf = lastL
-                            r0 = min(ref + 1, i)
-                            j = r0 + int(np.argmax(h[r0:i + 1]))
-                            bos = lvl(j, h[j])
-                    elif lastL["p"] > conf["p"] and lastH and lastH["i"] > conf["i"] and weak is None:
-                        weak = lastH
-                        sms.append({"i": lastL["i"], "t_known": t, "dir": "down",
-                                    "weak": lastH, "conf": conf})
+            if i >= (0 if k == RULE33 else k):
+                if i in hset:
+                    lastH = lvl(i, h[i])
+                    if trend == 1:
+                        if conf is None:
+                            if i > ref:
+                                conf = lastH
+                                ext = struct_ext(ref, i, t, True)
+                                if ext is not None:
+                                    bos = ext
+                        elif lastH["p"] < conf["p"] and lastL and lastL["i"] > conf["i"] and weak is None:
+                            weak = lastL                # SMS: лой, из которого не обновили хай
+                            sms.append({"i": lastH["i"], "t_known": t, "dir": "up",
+                                        "weak": lastL, "conf": conf})
+                if i in lset:
+                    lastL = lvl(i, l[i])
+                    if trend == -1:
+                        if conf is None:
+                            if i > ref:
+                                conf = lastL
+                                ext = struct_ext(ref, i, t, False)
+                                if ext is not None:
+                                    bos = ext
+                        elif lastL["p"] > conf["p"] and lastH and lastH["i"] > conf["i"] and weak is None:
+                            weak = lastH
+                            sms.append({"i": lastL["i"], "t_known": t, "dir": "down",
+                                        "weak": lastH, "conf": conf})
 
         x = cl[t]
         if trend == 0:
@@ -370,44 +386,45 @@ def analyze(c: np.ndarray, k: int = 5) -> dict:
                     trend, ref = 1, lastH["i"]
                     j = lastL["i"]
                     bos, conf = lvl(j, l[j]), None
-                    events.append({"type": "BOS", "dir": "up", "from": lastH, "t": t})
+                    events.append({"type": "BOS", "dir": "up", "from": lastH, "t": t, "init": True})
                 elif x < lastL["p"]:
                     trend, ref = -1, lastL["i"]
                     j = lastH["i"]
                     bos, conf = lvl(j, h[j]), None
-                    events.append({"type": "BOS", "dir": "down", "from": lastL, "t": t})
+                    events.append({"type": "BOS", "dir": "down", "from": lastL, "t": t, "init": True})
             continue
 
         d = trend
-        # уровень слома — ближний к цене из слабого (SMS) и BoS: слабый хай после
-        # прокола BoS тенью может стоять дальше BoS, а закрытие за BoS — уже слом
+        # закрытие за слабой вершиной (если она ближе BoS) — SMS, возможный фейк (урок 2);
+        # разворот тренда — только закрытие за BoS
         use_weak = weak is not None and (bos is None or (weak["p"] - bos["p"]) * d > 0)
         brk_level = weak if use_weak else bos
         if conf is not None and (x - conf["p"]) * d > 0:
             events.append({"type": "Confirm", "dir": "up" if d > 0 else "down", "from": conf, "t": t})
-            # новый импульс начинается ПОСЛЕ старого экстремума (свеча самого
-            # экстремума не в счёт — её тень могла быть до вершины)
-            s0 = min(conf["i"] + 1, t)
-            seg = slice(s0, t + 1)
-            j = s0 + int(np.argmin(l[seg]) if d > 0 else np.argmax(h[seg]))
-            bos = lvl(j, l[j] if d > 0 else h[j])
+            # BoS переезжает только на подтверждённую вершину отката (урок 3); нет её — остаётся
+            ext = struct_ext(conf["i"], t, t, d > 0)
+            if ext is not None:
+                bos = ext
             ref, conf, weak = conf["i"], None, None
         elif brk_level is not None and (x - brk_level["p"]) * d < 0:
-            events.append({"type": "BOS", "dir": "down" if d > 0 else "up",
-                           "from": brk_level, "t": t, "sms": use_weak})
-            old_bos = bos
-            trend = -d
-            # начало нового импульса — экстремум между уровнем слома и текущим баром
-            a = conf["i"] if conf else ref
-            seg = slice(a, t + 1)
-            j = seg.start + int(np.argmax(h[seg]) if trend < 0 else np.argmin(l[seg]))
-            bos = lvl(j, h[j] if trend < 0 else l[j])
-            # после SMS прежний BOS становится Confirm нового тренда (методичка, 3.2)
-            if use_weak and old_bos is not None and (x - old_bos["p"]) * trend < 0:
-                conf = old_bos
+            if use_weak and (x - bos["p"]) * d >= 0:     # за слабой, но не за BoS — только SMS
+                events.append({"type": "SMS", "dir": "down" if d > 0 else "up", "from": weak, "t": t})
+                weak = None
             else:
+                events.append({"type": "BOS", "dir": "down" if d > 0 else "up",
+                               "from": bos, "t": t, "sms": False})
+                trend = -d
+                # начало нового импульса — экстремум между уровнем слома и текущим баром
+                a = conf["i"] if conf else ref
+                ext = struct_ext(a - 1, t, t, trend > 0)
+                if ext is not None:
+                    bos = ext
+                else:
+                    seg = slice(a, t + 1)
+                    j = seg.start + int(np.argmax(h[seg]) if trend < 0 else np.argmin(l[seg]))
+                    bos = lvl(j, h[j] if trend < 0 else l[j])
                 conf = None
-            ref, weak = max(j - 1, 0), None     # сам экстремум j остаётся в поиске
+                ref, weak = max(bos["i"] - 1, 0), None
 
     return {"trend": trend, "bos": bos, "conf": conf, "weak": weak,
             "events": events, "sms": sms}
@@ -580,8 +597,6 @@ def zone_of(trend: int, bos: dict | None, ext: dict | None, price: float) -> dic
     r = (hi - price) / (hi - lo) if trend > 0 else (price - lo) / (hi - lo)
     if r < 0.5:
         name = "до 0.5"
-    elif r < 0.618:
-        name = "0.5–0.618"
     elif r <= 0.786:
         name = "OTE"
     elif r <= 1:
@@ -603,11 +618,15 @@ def _weak_alive(c: np.ndarray, weak: dict | None, trend: int) -> dict | None:
     return None if taken else weak
 
 
-def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80) -> dict:
-    """Структура одного ТФ в формате для дашборда (время — в секундах)."""
-    if len(c) < 2 * k + 5:
+def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80,
+                    c_in: np.ndarray | None = None) -> dict:
+    """Структура одного ТФ в формате для дашборда (время — в секундах).
+    c_in — свечи младшего ТФ: inBoS считается по его структуре со свингом k (15м → 5м);
+    без c_in — по этому же ТФ со свингом k_int."""
+    w = 3 if k == RULE33 else k                     # RULE33 — метка режима «3 + 3», а не ширина окна
+    if len(c) < 2 * w + 5:
         return {}
-    c = c[:-1] if len(c) > 2 * k + 5 else c        # только закрытые свечи
+    c = c[:-1] if len(c) > 2 * w + 5 else c        # только закрытые свечи
     T = lambda i: int(c[int(i), 0]) // 1000       # noqa: E731
     zz = zigzag(c, k)
     an = analyze(c, k)
@@ -622,19 +641,29 @@ def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80) -
 
     sh = shift_level(c, zz)
     tls = trendlines(c, zz, trend, k_int)
-    izz = zigzag(c, k_int)
+    # внутренняя структура = структура младшего ТФ (дневка из 4ч, 4ч из 1ч, … 5м из 1м)
+    end = c[-1, 0] + (c[-1, 0] - c[-2, 0])              # конец последней закрытой свечи c
+    zsrc = c if c_in is None else c_in[:-1][(c_in[:-1, 0] >= c[0, 0]) & (c_in[:-1, 0] < end)]
+    izz = zigzag(zsrc, k_int if c_in is None else k) if len(zsrc) >= 5 else []
+    Tz = lambda i: int(zsrc[int(i), 0]) // 1000         # noqa: E731
     chan = channel_lines(c)
 
     # Внутренняя структура
     # внутренняя структура — только внутри текущего отката от внешнего экстремума B
     # (урок 3, 2.2); по всему ряду внутренний Confirm уходит к внешнему BoS
     s0 = ext["i"] if ext else 0
-    an_in = analyze(c[s0:], k_int)
-    S0 = lambda x: None if x is None else {"i": x["i"] + s0, "p": x["p"]}  # noqa: E731
+    if c_in is not None:
+        # закрытые свечи младшего ТФ от внешнего экстремума B до конца последней закрытой свечи c
+        ci = c_in[:-1]
+        ci = ci[(ci[:, 0] >= c[s0, 0]) & (ci[:, 0] < end)]
+        k_in, Ti = k, (lambda i: int(ci[int(i), 0]) // 1000)
+    else:
+        ci, k_in, Ti = c[s0:], k_int, (lambda i: T(int(i) + s0))
+    an_in = analyze(ci, k_in) if len(ci) >= 5 else {"trend": 0, "bos": None, "events": []}
     trend_in = an_in["trend"]
     inbos = None
     if trend and trend_in and trend_in != trend and an_in["bos"]:
-        inbos = P(S0(an_in["bos"]))
+        inbos = {"t": Ti(an_in["bos"]["i"]), "p": an_in["bos"]["p"]}
 
     in_breaks = []
     if trend:
@@ -647,9 +676,9 @@ def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80) -
             in_breaks.append({
                     "type": e["type"],
                     "dir": e["dir"],
-                    "t0": T(e["from"]["i"] + s0),
+                    "t0": Ti(e["from"]["i"]),
                     "p": e["from"]["p"],
-                    "t1": T(e["t"] + s0),
+                    "t1": Ti(e["t"]),
                     "sms": bool(e.get("sms"))
                 })
 
@@ -670,10 +699,11 @@ def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80) -
                      "t_break": None if t["break"] is None else T(t["break"])} for t in chan],
         "trend": trend,
         "points": [{"t": T(z["i"]), "p": z["p"], "type": z["type"], "label": z["label"]} for z in zz[-keep:]],
-        "internal": [{"t": T(z["i"]), "p": z["p"], "type": z["type"], "label": z["label"]}
+        "internal": [{"t": Tz(z["i"]), "p": z["p"], "type": z["type"], "label": z["label"]}
                      for z in izz[-keep:]],
         "events": [{"type": e["type"], "dir": e["dir"], "t0": T(e["from"]["i"]), "p": e["from"]["p"],
-                    "t1": T(e["t"]), "sms": bool(e.get("sms"))} for e in an["events"][-40:]],
+                    "t1": T(e["t"]), "sms": bool(e.get("sms")), "init": bool(e.get("init"))}
+                   for e in an["events"][-40:]],
         "bos": P(an["bos"]), "conf": P(an["conf"]), "weak": P(_weak_alive(c, an["weak"], trend)),
         "sms": [{"t": T(s["i"]), "dir": s["dir"], "weak": P(s["weak"])} for s in an["sms"][-10:]],
         "ext": P(ext),

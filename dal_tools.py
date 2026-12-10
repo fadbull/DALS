@@ -337,12 +337,14 @@ def build_tools(k: np.ndarray, now_ms: int, daily: list[dict] | None = None,
     cw = w_long[w_long[:, 0] <= now_ms] if w_long is not None else None
     cw = cw if cw is not None and len(cw) >= 30 else None
     structure, structure5, structure33 = {}, {}, {}
-    for key, cc in (("1", k), ("3", c3), ("5", c5), ("15", c15), ("60", c1h), ("240", c4h), ("1440", c1d), ("10080", cw)):
+    tfs = {"1": k, "3": c3, "5": c5, "15": c15, "60": c1h, "240": c4h, "1440": c1d, "10080": cw}
+    lower = {"5": "1", "15": "5", "60": "15", "240": "60", "1440": "240", "10080": "1440"}  # inBoS — по младшему ТФ
+    for key, cc in tfs.items():
         if cc is None:
             continue
         for dst, kk, ki in ((structure, 2, 1), (structure5, 5, 2), (structure33, 33, 2)):
             try:
-                dst[key] = build_structure(cc[-1500:], k=kk, k_int=ki)
+                dst[key] = build_structure(cc[-1500:], k=kk, k_int=ki, c_in=tfs.get(lower.get(key)))
             except Exception as exc:                       # noqa: BLE001
                 dst[key] = {"error": str(exc)}
     fvg = build_fvgs({"5m": c5, "15m": c15, "1h": c1h, "4h": c4h, "1D": c1d}, last)

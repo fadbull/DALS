@@ -28,6 +28,10 @@
   .ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
 
   #work{position:absolute;top:38px;left:0;right:0;bottom:0;display:flex}
+  #drawBar{width:40px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:2px}
+  #drawBar .tb{width:32px;height:32px;justify-content:center;padding:0}
+  #drawBar .tb.on{background:var(--hover)}
+  #drawBar .hsep{width:22px;height:1px;background:var(--line);margin:4px 0}
   #chartWrap{flex:1;min-width:0;position:relative}
   #chart{position:absolute;inset:0}
   #ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -128,6 +132,7 @@
 <div id="symMenu"></div>
 
 <div id="work">
+  <div id="drawBar" role="toolbar" aria-label="Рисование" aria-orientation="vertical"></div>
   <div id="chartWrap">
     <div id="chart"></div>
     <canvas id="ov"></canvas>
@@ -174,5 +179,6 @@
 
 <script src="lightweight-charts.js"></script>
 <script src="app.js"></script>
+<script src="draw.js"></script>
 </body>
 </html>

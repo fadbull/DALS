@@ -29,6 +29,7 @@ def build_page(snap_path):
     html = open(os.path.join(DASH, "index.html"), encoding="utf-8").read()
     lib = open(os.path.join(DASH, "lightweight-charts.js"), encoding="utf-8").read()
     app = open(os.path.join(DASH, "app.js"), encoding="utf-8").read()
+    draw = open(os.path.join(DASH, "draw.js"), encoding="utf-8").read()
     snap = open(snap_path, encoding="utf-8").read()
     mock = ("<script>window.__SNAP=" + snap + ";"
             "window.fetch=async(p)=>({ok:true,json:async()=>p.startsWith('/api/snapshot')?window.__SNAP:"
@@ -38,6 +39,7 @@ def build_page(snap_path):
             "</script>")
     html = html.replace('<script src="lightweight-charts.js"></script>', "<script>" + lib + "</script>" + mock)
     html = html.replace('<script src="app.js"></script>', "<script>" + app + "</script>")
+    html = html.replace('<script src="draw.js"></script>', "<script>" + draw + "</script>")
     path = os.path.join(tempfile.gettempdir(), "dal_ui_test.html")
     open(path, "w", encoding="utf-8").write(html)
     return path
@@ -242,6 +244,9 @@ def structure_internal_and_swing(ui):
     ui.ok()
     assert [i for i in ui.drawn("structure") if i["kind"] == "internal"], "внутренняя не появилась"
     ui.reset("60")
+    ui.open_settings("structure")
+    ui.select("Длина свинга", "2")
+    ui.ok()
     n2 = len([i for i in ui.drawn("structure") if i["kind"] == "point"])
     ui.open_settings("structure")
     ui.select("Длина свинга", "5")
@@ -792,6 +797,209 @@ def view_survives_reload(ui):
     ui.pg.click("#autoBtn"); ui.frame()
     assert ui.js("chart.priceScale('right').options().autoScale") is True, "«A» не вернула авто-масштаб"
     ui.js("views = {}; localStorage.removeItem(VIEW_KEY)")
+
+
+# ═══════════════════════════════ Рисование ═══════════════════════════════
+@test
+def drawing_tools(ui):
+    """Кисть, маркер, стрелка, прямоугольник, ломаная: рисуются мышью, график при этом
+    не сдвигается, фигура остаётся на месте свечей при прокрутке, Ctrl+Z удаляет."""
+    ui.reset("60")
+    ui.js("DRAW.clear()")
+    pg = ui.pg
+    box = pg.locator("#chartWrap").bounding_box()
+    x0, y0 = box["x"] + box["width"] * 0.35, box["y"] + box["height"] * 0.4
+    rng = lambda: ui.js("JSON.stringify(chart.timeScale().getVisibleLogicalRange())")  # noqa: E731
+    before = rng()
+
+    def tool(name):
+        pg.click(f"#drawBar button[data-tool={name}]")
+        assert ui.js("DRAW.tool") == name
+
+    def drag(dx, dy):
+        pg.mouse.move(x0, y0); pg.mouse.down()
+        for i in range(1, 9):
+            pg.mouse.move(x0 + dx * i / 8, y0 + dy * i / 8)
+        pg.mouse.up()
+
+    for name in ("brush", "marker", "arrow", "rect"):
+        tool(name); drag(120, 60)
+        assert ui.js("DRAW.tool") == "cursor", f"{name}: инструмент не вернулся в курсор"
+    tool("path")
+    for dx, dy in ((0, 0), (80, -40), (160, 20)):
+        pg.mouse.click(x0 + dx, y0 + dy)
+    pg.mouse.dblclick(x0 + 160, y0 + 20)
+    kinds = ui.js("DRAW.shapes().map(s => s.kind)")
+    assert kinds == ["brush", "marker", "arrow", "rect", "path"], kinds
+    assert len(ui.js("DRAW.shapes()[4].pts")) == 3, ui.js("DRAW.shapes()[4].pts")
+    assert rng() == before, "график сдвинулся во время рисования"
+    assert {i["kind"] for i in ui.drawn("draw")} == set(kinds)
+    # привязка к свечам: после прокрутки начало стрелки смещается вместе с баром
+    t0 = ui.js("DRAW.shapes()[2].pts[0].t")
+    ui.js("chart.timeScale().scrollToPosition(chart.timeScale().scrollPosition() - 20, false)")
+    ui.frame()
+    assert ui.js("DRAW.shapes()[2].pts[0].t") == t0
+    pg.keyboard.press("Control+z")
+    assert len(ui.js("DRAW.shapes()")) == 4
+    ui.js("DRAW.clear()")
+    assert ui.js("DRAW.shapes().length") == 0
+
+
+@test
+def drawing_edit(ui):
+    """Кнопки «Отменить» и «Удалить всё», выделение, перенос, ручки, панель свойств, Delete."""
+    ui.reset("60")
+    ui.js("DRAW.clear()")
+    pg = ui.pg
+    box = pg.locator("#chartWrap").bounding_box()
+    x0, y0 = box["x"] + box["width"] * 0.35, box["y"] + box["height"] * 0.4
+    rng = lambda: ui.js("JSON.stringify(chart.timeScale().getVisibleLogicalRange())")  # noqa: E731
+    before = rng()
+    pts = lambda: ui.js("JSON.stringify(DRAW.shapes()[0].pts)")  # noqa: E731
+
+    def drag(xa, ya, dx, dy):
+        pg.mouse.move(xa, ya); pg.mouse.down()
+        for i in range(1, 9):
+            pg.mouse.move(xa + dx * i / 8, ya + dy * i / 8)
+        pg.mouse.up()
+
+    def draw(name):
+        pg.click(f"#drawBar button[data-tool={name}]")
+        drag(x0, y0, 120, 60)
+
+    draw("rect")
+    assert ui.js("DRAW.shapes().length") == 1
+    assert ui.js("DRAW.selected") == ui.js("DRAW.shapes()[0].id"), "новая фигура не выделена"
+    assert pg.locator("#drawProps").is_visible(), "панель свойств не показана"
+    pg.click("#drawBar button[data-act=undo]")
+    assert ui.js("DRAW.shapes().length") == 0, "кнопка «Отменить» не сработала"
+
+    draw("rect")
+    pg.mouse.click(x0 - 150, y0 + 200)
+    assert ui.js("DRAW.selected") is None, "клик мимо не снял выделение"
+    a = pts()
+    drag(x0 + 60, y0 + 30, 40, 20)                       # перенос за тело
+    b = pts()
+    assert a != b, "фигура не перенеслась"
+    assert ui.js("DRAW.selected") is not None
+    assert rng() == before, "график сдвинулся при переносе фигуры"
+    p0 = ui.js("DRAW.shapes()[0].pts[0]")
+    drag(x0 + 160, y0 + 80, 30, 30)                      # правый нижний угол
+    assert ui.js("DRAW.shapes()[0].pts[0]") == p0, "ручка сдвинула не тот угол"
+    assert pts() != b, "ручка не изменила размер"
+
+    pg.select_option("#propWidth", "3")
+    assert ui.js("DRAW.shapes()[0].w") == 3 and ui.js("DRAW.style('rect').w") == 3
+    pg.click("#propColorSwatch")
+    pg.locator("#propPalette button").nth(2).click()
+    c = ui.js("DRAW.shapes()[0].color")
+    assert c == ui.js("DRAW.style('rect').color") and c != "#2962ff", c
+    pg.click("#propDel")
+    assert ui.js("DRAW.shapes().length") == 0, "кнопка удаления в панели не сработала"
+
+    draw("arrow")
+    pg.keyboard.press("Delete")
+    assert ui.js("DRAW.shapes().length") == 0, "Delete не удалил выделенную фигуру"
+    draw("arrow"); draw("rect")
+    pg.once("dialog", lambda d: d.accept())
+    pg.click("#drawBar button[data-act=clear]")
+    assert ui.js("DRAW.shapes().length") == 0, "кнопка «Удалить всё» не сработала"
+    pg.click("#drawBar button[data-act=undo]")
+    assert ui.js("DRAW.shapes().length") == 2, "отмена очистки не вернула фигуры"
+    ui.js("DRAW.clear()")
+
+
+@test
+def drawing_more_tools(ui):
+    """Линия тренда, луч, горизонтальная линия, текст: создание, луч до края, метка цены,
+    правка текста и размера, перенос, Delete, отмена."""
+    ui.reset("60")
+    ui.js("DRAW.clear()")
+    pg = ui.pg
+    box = pg.locator("#chartWrap").bounding_box()
+    x0, y0 = box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.45
+    W = ui.js("plotWidth(document.getElementById('chartWrap').clientWidth)")
+    rng = lambda: ui.js("JSON.stringify(chart.timeScale().getVisibleLogicalRange())")  # noqa: E731
+    before = rng()
+
+    def drag(xa, ya, dx, dy):
+        pg.mouse.move(xa, ya); pg.mouse.down()
+        for i in range(1, 9):
+            pg.mouse.move(xa + dx * i / 8, ya + dy * i / 8)
+        pg.mouse.up()
+
+    def tool(name):
+        pg.click(f"#drawBar button[data-tool={name}]")
+        assert ui.js("DRAW.tool") == name
+
+    tool("line"); drag(x0, y0, 100, -50)
+    tool("ray"); drag(x0, y0 + 80, 60, -20)
+    tool("hline"); pg.mouse.click(x0 + 40, y0 + 150)
+    assert ui.js("DRAW.tool") == "cursor"
+    kinds = ui.js("DRAW.shapes().map(s => s.kind)")
+    assert kinds == ["line", "ray", "hline"], kinds
+    assert len(ui.js("DRAW.shapes()[2].pts")) == 1
+    assert rng() == before, "график сдвинулся во время рисования"
+    # луч продолжается за вторую точку до края: попадание правее конца отрезка
+    pg.mouse.click(x0 - 150, y0 + 250)                   # снять выделение
+    assert ui.js("DRAW.selected") is None
+    xr = box["x"] + W - 20
+    yr = y0 + 80 - 20 / 60 * (xr - x0)
+    if yr > box["y"] + 5:
+        pg.mouse.click(xr, yr)
+        assert ui.js("DRAW.selected") == ui.js("DRAW.shapes()[1].id"), "луч не доходит до края"
+    # горизонтальная линия: клик в любом месте по x выделяет, перенос меняет только цену
+    pg.mouse.click(box["x"] + W - 60, y0 + 150)
+    assert ui.js("DRAW.selected") == ui.js("DRAW.shapes()[2].id"), "горизонтальная линия не выделяется"
+    h0 = ui.js("DRAW.shapes()[2].pts[0]")
+    drag(box["x"] + W - 60, y0 + 150, 40, 30)
+    h1 = ui.js("DRAW.shapes()[2].pts[0]")
+    assert h1["t"] == h0["t"] and h1["p"] < h0["p"], (h0, h1)
+    assert ui.js("DRAWN.draw.filter(d => d.kind === 'hline').length") == 1
+    pg.keyboard.press("Delete")
+    assert ui.js("DRAW.shapes().map(s => s.kind)") == ["line", "ray"]
+    pg.click("#drawBar button[data-act=undo]")
+    assert ui.js("DRAW.shapes().length") == 3, "отмена не вернула горизонтальную линию"
+
+    tool("text"); pg.mouse.click(x0, y0 + 200)
+    assert ui.js("DRAW.tool") == "cursor"
+    t = ui.js("DRAW.shapes()[3]")
+    assert t["kind"] == "text" and t["text"] == "Текст", t
+    pg.wait_for_function("document.activeElement && document.activeElement.id === 'propText'", timeout=2000)
+    pg.keyboard.type("Уровень 50k")
+    assert ui.js("DRAW.shapes()[3].text") == "Уровень 50k"
+    pg.select_option("#propSize", "24")
+    assert ui.js("DRAW.shapes()[3].w") == 24 and ui.js("DRAW.style('text').w") == 24
+    p0 = ui.js("JSON.stringify(DRAW.shapes()[3].pts)")
+    pg.mouse.click(x0 - 150, y0 + 250)
+    drag(x0 + 10, y0 + 210, 50, -30)
+    assert ui.js("JSON.stringify(DRAW.shapes()[3].pts)") != p0, "текст не перенёсся"
+    pg.click("#drawBar button[data-act=undo]")
+    assert ui.js("JSON.stringify(DRAW.shapes()[3].pts)") == p0, "отмена переноса текста"
+    ui.js("DRAW.clear()")
+
+
+@test
+def structure_options_drawn_or_explained(ui):
+    """Каждая включённая галочка «Структуры» либо рисует своё на графике, либо пишет на графике,
+    почему сейчас рисовать нечего. Проверяется на всех символах, ТФ и длинах свинга снимка."""
+    drawn_kinds = {"breaks": {"break"}, "levels": {"level:BOS", "level:Confirm"},
+                   "sms": {"level:слабый хай", "level:слабый лой"}, "shift": {"shift"},
+                   "inbos": {"level:inBoS", "inbreak"}}
+    silent = []
+    for sym in ui.js("Object.keys(DATA)"):
+        for tf in ("5", "15", "60", "240"):
+            for swing in ("2", "5", "33"):
+                ui.reset(tf, sym)
+                ui.js(f"Object.assign(state.cfg.structure, {{swing: '{swing}'}}); requestPaint()")
+                got = {d["kind"] + (":" + d["name"] if "name" in d else "") for d in ui.drawn("structure")}
+                why = {d["key"] for d in ui.drawn("structure") if d["kind"] == "absent"}
+                if not ui.js("!!structOf()[0] && !!structOf()[0].points"):
+                    continue
+                for k, kinds in drawn_kinds.items():
+                    if not (got & kinds) and k not in why:
+                        silent.append(f"{sym} {tf} swing {swing}: {k}")
+    assert not silent, "галочка включена, но на графике ни элемента, ни объяснения: " + "; ".join(silent[:8])
 
 
 def main():

@@ -37,7 +37,7 @@ const CATALOG = [
      {type:'chips', key:'ln', label:'Линии'},
      {type:'bool', key:'axis', label:'Подписи на ценовой шкале'}]},
   {id:'structure', name:'Структура (HH/HL, BOS, Confirm, inBoS, SMS, Shift, премиум/дисконт)', short:'Структура',
-   defaults:{tf:'chart', swing:'2', points:true, zigzag:true, breaks:true, levels:true, sms:true, shift:true,
+   defaults:{tf:'chart', swing:'33', points:true, zigzag:true, breaks:true, levels:true, sms:true, shift:true,
              internal:false, tlGlobal:true, pd:true, table:false, inbos:true, shiftPoi:true},
    schema:[
      {type:'select', key:'tf', label:'Таймфрейм', options:[['chart','как на графике'],['5','5м'],['15','15м'],['60','1ч'],['240','4ч'],['1440','Д']]},
@@ -50,7 +50,7 @@ const CATALOG = [
      {type:'bool', key:'shift', label:'Shift — ранний слом текущей ноги'},
      {type:'bool', key:'shiftPoi', label:'Shift только в зоне интереса старшего ТФ (урок 3: «не брать в воздухе»)'},
      {type:'bool', key:'inbos', label:'inBoS — внутренний слом коррекции (сигнал конца отката)'},
-     {type:'bool', key:'internal', label:'Внутренняя структура (свинг 2)'},
+     {type:'bool', key:'internal', label:'Внутренняя структура — младший ТФ (Д из 4ч, 4ч из 1ч, 1ч из 15м, 15м из 5м, 5м из 1м)'},
      {type:'bool', key:'tlGlobal', label:'Трендовый канал: поддержка снизу, сопротивление сверху (пробой — вверх/вниз)'},
      {type:'bool', key:'pd', label:'Премиум / дисконт текущего импульса — столбик справа (0.5, OTE, Extreme)'},
      {type:'bool', key:'table', label:'Таблица ТФ: тренд и зона (премиум / дисконт)'}]},
@@ -368,6 +368,7 @@ function paint(){
   if (on('fibdiv')) paintFib(ctx, T, W, H);
   if (on('sess')) paintSess(ctx, T, W, H);
   if (on('dal')) paintDal(ctx, W, H);
+  if (typeof paintDrawings === 'function') paintDrawings(ctx, W, H);   // рисунки пользователя (draw.js)
   flushLabels(ctx, W, H);
   ctx.restore();
 }
@@ -717,10 +718,11 @@ function paintStructure(ctx, T, W, H){
   if (c.breaks) (S.events || []).slice(-8).forEach(e => {
     const xa = xOfTime(e.t0), xb = xOfTime(e.t1), y = yOf(e.p);
     if (xa == null || xb == null || y == null || xb < 0) return;
-    const col = e.type === 'BOS' ? '#6a1b9a' : '#5d606b';
-    hline(ctx, Math.max(0, xa), xb, y, col, e.type === 'BOS' ? [] : [4, 3]);
+    // SMS — снята слабая вершина без пробоя BoS (возможный фейк, урок 2); init — тренд только определился
+    const col = e.type === 'BOS' ? '#6a1b9a' : e.type === 'SMS' ? '#d50000' : '#5d606b';
+    hline(ctx, Math.max(0, xa), xb, y, col, e.type === 'BOS' && !e.init ? [] : [4, 3]);
     rec('structure', {kind: 'break', type: e.type, tf: key});
-    const label = e.type === 'BOS' ? 'Слом' + (e.sms ? ' SMS' : '') : 'Confirm';
+    const label = e.type === 'BOS' ? (e.init ? 'Начало тренда' : 'Слом') : e.type === 'SMS' ? 'SMS?' : 'Confirm';
     lbl(3, (Math.max(0, xa) + xb) / 2, e.dir === 'up' ? y - 7 : y + 8, label, col, {align: 'center'});
   });
 
@@ -782,6 +784,23 @@ function paintStructure(ctx, T, W, H){
       lbl(4, xe + 6, ye + (lower ? 13 : -13), lower ? 'пробой вниз' : 'пробой вверх', col);
     } else lbl(2, xe - 2, ye + (lower ? 9 : -8), lower ? 'поддержка' : 'сопротивление', col, {align: 'right'});
   });
+
+  // включено, но сейчас рисовать нечего — пишем почему, чтобы галочка не выглядела сломанной
+  const hiSide = S.trend < 0, w = S.weak;
+  const why = [
+    c.breaks && !(S.events || []).length && ['breaks', 'Слом: сломов ещё не было'],
+    c.levels && !S.bos && ['levels', 'BOS: тренд не определён'],
+    c.sms && (!w ? ['sms', 'SMS: слабой вершины нет'] : candles().some(b => b.time > w.t && (hiSide ? b.high > w.p : b.low < w.p)) && ['sms', 'SMS: слабая вершина уже снята']),
+    c.shift && (!S.shift ? ['shift', 'Shift: раннего слома нет'] : c.shiftPoi && !shInPoi(S.shift) && ['shift', 'Shift: вне зоны интереса старшего ТФ']),
+    c.inbos && !S.inbos && !(S.in_breaks || []).length && ['inbos', 'inBoS: коррекция не развернулась внутри']
+  ].filter(Boolean);
+  why.forEach(([k, text]) => rec('structure', {kind: 'absent', key: k, why: text, tf: key}));
+  if (why.length){
+    const msg = `Структура ${tfn || key}, сейчас нет — ` + why.map(x => x[1]).join(' · ');
+    ctx.font = FONT; ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(4, H - 52, ctx.measureText(msg).width + 8, 14);
+    ctx.fillStyle = '#787b86'; ctx.fillText(msg, 8, H - 44);
+  }
 }
 
 function paintSess(ctx, T, W, H){

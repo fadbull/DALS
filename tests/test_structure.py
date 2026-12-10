@@ -53,9 +53,12 @@ def test_sms_weak_low():
     an = analyze(c, 2)
     assert an["sms"], "SMS не найден"
     assert abs(an["sms"][0]["weak"]["p"] - 108.9) < 0.2, an["sms"]
-    assert any(e["type"] == "BOS" and e.get("sms") for e in an["events"]), an["events"]
-    # после слома слабого лоя прежний BOS (104) стал Confirm падения и был пробит
-    assert an["events"][-1]["type"] == "Confirm" and abs(an["events"][-1]["from"]["p"] - 103.9) < .2
+    # урок 2: снятие слабого лоя — только SMS (возможный фейк), тренд не меняется;
+    # разворот — закрытие за BoS (104)
+    kinds = [(e["type"], e["dir"]) for e in an["events"]]
+    assert kinds[-2:] == [("SMS", "down"), ("BOS", "down")], an["events"]
+    assert abs(an["events"][-2]["from"]["p"] - 108.9) < .2 and abs(an["events"][-1]["from"]["p"] - 103.9) < .2
+    assert an["events"][0].get("init") and not an["events"][-1].get("init")
 
 
 def test_shift():
@@ -231,6 +234,27 @@ def test_no_inbos_break_without_internal_counter_trend():
                   for i in range(1, len(cl))], float)
     s = build_structure(c, k=5, k_int=1)
     assert s["trend"] == 1 and s["inbos"] is None and s["in_breaks"] == [], s["in_breaks"]
+
+
+def test_inbos_from_lower_tf():
+    """inBoS старшего ТФ — BOS структуры младшего ТФ внутри отката (15м → 5м) с тем же свингом."""
+    lin = lambda a, b, n: list(np.linspace(a, b, n + 1)[1:])  # noqa: E731
+    up = [100] + lin(100, 120, 8) + lin(120, 108, 8) + lin(108, 135, 8)
+    corr = lin(135, 129, 3) + lin(129, 131, 2) + lin(131, 125, 3) + lin(125, 127, 2) + lin(127, 121, 3) + lin(121, 122, 2)
+    cl = up + corr + [122] * 3
+    mk = lambda cl, step: np.array([[i * step, cl[i - 1], max(cl[i - 1], cl[i]) + .1, min(cl[i - 1], cl[i]) - .1, cl[i], 1.0]
+                                    for i in range(1, len(cl))], float)  # noqa: E731
+    c = mk(cl, 60_000)
+    fine = [cl[0]] + [x for a, b in zip(cl, cl[1:]) for x in lin(a, b, 3)]   # каждая свеча → 3 младших
+    c_in = mk(fine, 20_000)
+    # свинг 5 на этом же ТФ откат не видит, на младшем — видит внутренний хай 127
+    assert build_structure(c, k=5, k_int=5)["inbos"] is None
+    s = build_structure(c, k=5, c_in=c_in)
+    assert s["inbos"] and abs(s["inbos"]["p"] - 127.1) < 0.2, s["inbos"]
+    assert (s["inbos"]["t"] * 1000) in set(c_in[:, 0].astype(int)), "время inBoS — со свечи младшего ТФ"
+    ts = set(c_in[:, 0].astype(int) // 1000)
+    assert s["internal"] and all(z["t"] in ts for z in s["internal"]), "внутренний зигзаг — по свечам младшего ТФ"
+    assert len(s["internal"]) > len(build_structure(c, k=5, k_int=5)["internal"])
 
 
 if __name__ == "__main__":
