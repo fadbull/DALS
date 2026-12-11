@@ -196,6 +196,7 @@ function lockView(ms){
   viewUnlockTimer = setTimeout(() => { viewLock = false; }, ms);
 }
 chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+  requestPaint();                         // оверлей следует за шкалой: иначе линии стоят по старой геометрии
   if (viewLock) return;
   clearTimeout(viewTimer); viewTimer = setTimeout(saveCurrentView, 300);
 });
@@ -268,7 +269,13 @@ function xOfTime(t){
   if (t <= cd[0].time) return ts.logicalToCoordinate(0) - 1e4 * (t < cd[0].time);
   let lo = 0, hi = cd.length - 1;
   while (lo < hi){ const m = (lo + hi + 1) >> 1; if (cd[m].time <= t) lo = m; else hi = m - 1; }
-  return ts.logicalToCoordinate(lo);
+  // координата по времени баров самого графика, а не по индексу: индекс мог разъехаться с данными серии
+  const x0 = ts.timeToCoordinate(cd[lo].time);
+  if (x0 == null) return ts.logicalToCoordinate(lo);
+  if (lo + 1 >= cd.length) return x0;
+  const x1 = ts.timeToCoordinate(cd[lo + 1].time);
+  if (x1 == null) return x0;
+  return x0 + (t - cd[lo].time) / (cd[lo + 1].time - cd[lo].time) * (x1 - x0);
 }
 
 function lastX(W){

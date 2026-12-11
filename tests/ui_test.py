@@ -1084,6 +1084,17 @@ def mtf_ema_lines_and_settings(ui):
 
 
 @test
+def structure_geometry_after_tf_switch(ui):
+    """После смены ТФ геометрия оверлея совпадает с текущей шкалой: inBoS/последняя свеча — по тем же x."""
+    ui.reset("5")
+    ui.js("state.tf = '15'; save(); renderTop(); buildSeries()")
+    ui.pg.wait_for_timeout(600)
+    ok = ui.js("""(() => { const cd = candles(); const W = plotWidth(document.getElementById('ov').clientWidth);
+        return Math.abs(xOfTime(cd[cd.length - 1].time) - lastX(W)) < 1; })()""")
+    assert ok, "после смены ТФ x последней свечи расходится с оверлеем"
+
+
+@test
 def drawing_label_and_copy(ui):
     """Подпись фигуры из панели свойств; копия кнопкой, Ctrl+C/Ctrl+V лесенкой; отмена вставки."""
     ui.reset("60")

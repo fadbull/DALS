@@ -219,7 +219,13 @@
         logical = i + (dt ? (t - cd[i].time) / dt : 0);
       }
     }
-    return ts.logicalToCoordinate(logical);
+    // координата по времени баров графика — как xOfTime в app.js
+    const i0 = Math.floor(logical);
+    const x0 = i0 >= 0 && i0 < n ? ts.timeToCoordinate(cd[i0].time) : null;
+    if (x0 == null || i0 + 1 >= n) return x0 != null ? x0 + (logical - i0) * (ts.logicalToCoordinate(1) - ts.logicalToCoordinate(0)) : ts.logicalToCoordinate(logical);
+    const x1 = ts.timeToCoordinate(cd[i0 + 1].time);
+    if (x1 == null) return x0;
+    return x0 + (logical - i0) * (x1 - x0);
   }
 
   function xToT(x) {
