@@ -23,6 +23,9 @@ const CATALOG = [
      {type:'select', key:'border', label:'Окантовка и фитиль', options:[['color','цветом свечи'],['dark','тёмная #131722']]},
      {type:'bool', key:'onTop', label:'Свечи поверх разметки (подписи и зоны не закрывают свечи)'}
    ]},
+  {id:'mtfema', name:'MTF EMA — скользящие старших таймфреймов', short:'MTF EMA',
+   defaults:JSON.parse(JSON.stringify(MTFEMA.DEFAULTS)),
+   schema:[{type:'mtfema'}]},
   {id:'fibdiv', name:'FibDiv — сетка крупного капитала', short:'FibDiv',
    defaults:{tfMode:'auto', tf:{'1D':true,'4h':true,'1h':true,'15m':true,'5m':true},
              role:{main:true, against:false, with:false, fresh:false},
@@ -112,7 +115,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const LS_KEY = 'dalchart.v9';
 const state = {
   sym: null, tf: '60', side: false, legendCollapsed: false,
-  active: [{id:'poi', vis:true}, {id:'structure', vis:true}, {id:'liq', vis:true}, {id:'blocks', vis:false}, {id:'fvg', vis:true}, {id:'fibdiv', vis:true}, {id:'dal', vis:true}, {id:'sess', vis:true}, {id:'candles', vis:true}],
+  active: [{id:'poi', vis:true}, {id:'structure', vis:true}, {id:'liq', vis:true}, {id:'blocks', vis:false}, {id:'fvg', vis:true}, {id:'fibdiv', vis:true}, {id:'dal', vis:true}, {id:'sess', vis:true}, {id:'candles', vis:true}, {id:'mtfema', vis:true}],
   cfg: Object.fromEntries(CATALOG.map(c => [c.id, clone(c.defaults)]))
 };
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -443,6 +446,11 @@ function paint(){
   if (on('fibdiv')) paintFib(ctx, T, W, H);
   if (on('sess')) paintSess(ctx, T, W, H);
   if (on('dal')) paintDal(ctx, W, H);
+  if (on('mtfema')) MTFEMA.paint(ctx, W, H, cfg('mtfema'), {
+    candles: candles(), byTf: cur().candles, chartTf: String(state.tf),
+    xOfIndex: i => chart.timeScale().logicalToCoordinate(i), yOfPrice: yOf,
+    fmt: p => fmt(p, cur().precision), rec,
+    tfName: tf => TF_NAME[tf || state.tf] || (tf || state.tf)});
   flushLabels(ctx, W, H);
   // тексты рисунков — под свечами, чтобы не перекрывать их; сами фигуры — поверх
   if (typeof paintDrawingTexts === 'function') paintDrawingTexts(ctx, W, H);
@@ -1194,6 +1202,8 @@ function renderSettings(){
       row.className = 'row';
       row.innerHTML = `<span>${f.label}</span><input type="color" value="${draft[f.key]}">`;
       row.querySelector('input').oninput = e => { draft[f.key] = e.target.value; };
+    } else if (f.type === 'mtfema'){
+      MTFEMA.renderRows(row, draft);
     } else if (f.type === 'range'){
       row.className = 'row';
       row.innerHTML = `<span>${f.label}</span><input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${draft[f.key]}"><b>${draft[f.key]}${f.unit || ''}</b>`;

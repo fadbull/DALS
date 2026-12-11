@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "dashboard/app.js": {
-    "mtime": 1796977039.2235646,
-    "seen": 1796977418.668617,
-    "ast_hash": "342a70beece43fb721d0f18675d1e28f",
+    "mtime": 1796977758.1983557,
+    "seen": 1796977956.273694,
+    "ast_hash": "224e76eb95e9d734b9eb28ce2e2faa48",
     "semantic_hash": ""
   },
   "tests/baseline.json": {
@@ -114,9 +114,9 @@
     "semantic_hash": "fa6cd95e21feeea6c1048df4dfb19323"
   },
   "tests/run_all.py": {
-    "mtime": 1796849519.95791,
-    "seen": 1796849590.311754,
-    "ast_hash": "065d163a73e868db5a84114605985a24",
+    "mtime": 1796977783.269349,
+    "seen": 1796977956.2737,
+    "ast_hash": "8b0033e215ef195329840deb5d1f19c5",
     "semantic_hash": ""
   },
   "tests/snapshot_at.py": {
@@ -180,9 +180,9 @@
     "semantic_hash": "932a8b5a67f5ff148b780f1d901c02a3"
   },
   "tests/ui_test.py": {
-    "mtime": 1796977056.0880466,
-    "seen": 1796977418.668629,
-    "ast_hash": "8e700c145ec64979f60dcc33018afebd",
+    "mtime": 1796978211.967028,
+    "seen": 1796978278.171465,
+    "ast_hash": "288e6f6adc4e25e6fdd5bdbc10b6d55f",
     "semantic_hash": ""
   },
   "verify_nov.py": {
@@ -234,9 +234,9 @@
     "semantic_hash": "8d99be03897521ff5ab0f2477768a4fb"
   },
   "dashboard/index.html": {
-    "mtime": 1796921135.1986322,
-    "seen": 1796921236.488139,
-    "ast_hash": "1f77d61729dfaf0a3b1698725df66f23",
+    "mtime": 1796977754.8541255,
+    "seen": 1796977956.273717,
+    "ast_hash": "17ae2d7014b08e441db51b978b2f1d6d",
     "semantic_hash": ""
   },
   "\u0421\u0422\u0420\u0410\u0422\u0415\u0413\u0418\u042f.md": {
@@ -330,9 +330,9 @@
     "semantic_hash": "8db483f549e05d1b10a6c34f70f6dee0"
   },
   "ALGORITHM.md": {
-    "mtime": 1796934608.1308694,
-    "seen": 1796934609.857273,
-    "ast_hash": "fe8270ab6dfdea2b491fc62950cfc802",
+    "mtime": 1796978211.967397,
+    "seen": 1796978278.171469,
+    "ast_hash": "c9fb7663a75563d5d822180061f0ddeb",
     "semantic_hash": ""
   },
   "methodology/Metodichka_BTCAnalisZones.md": {
@@ -402,9 +402,9 @@
     "semantic_hash": "8d60501902ab24721ecb141ce7978cf9"
   },
   "\u0417\u0410\u0414\u0410\u0427\u0410.md": {
-    "mtime": 1796934409.7613199,
-    "seen": 1796934609.857286,
-    "ast_hash": "7d41867dfb99e7f6cf5ceb5096694311",
+    "mtime": 1796977646.7291963,
+    "seen": 1796977956.273725,
+    "ast_hash": "0764aa58cb7589956a440c74d0fe911f",
     "semantic_hash": ""
   },
   "methodology/Urok1_ZonyInteresa.pdf": {
@@ -429,6 +429,18 @@
     "mtime": 1796977039.2231934,
     "seen": 1796977418.668617,
     "ast_hash": "c5a4a21f5767125fd1734987611f0ab5",
+    "semantic_hash": ""
+  },
+  "dashboard/mtf_ema.js": {
+    "mtime": 1796978211.9666464,
+    "seen": 1796978278.1714518,
+    "ast_hash": "3a0c30e5dac9f10e5ff59bd628dfe054",
+    "semantic_hash": ""
+  },
+  "tests/mtf_ema_test.js": {
+    "mtime": 1796977772.3555944,
+    "seen": 1796977956.2737,
+    "ast_hash": "66e263c11f558f0ab9ced4e82a717647",
     "semantic_hash": ""
   }
 }

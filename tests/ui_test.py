@@ -30,6 +30,7 @@ def build_page(snap_path):
     lib = open(os.path.join(DASH, "lightweight-charts.js"), encoding="utf-8").read()
     app = open(os.path.join(DASH, "app.js"), encoding="utf-8").read()
     draw = open(os.path.join(DASH, "draw.js"), encoding="utf-8").read()
+    mtf = open(os.path.join(DASH, "mtf_ema.js"), encoding="utf-8").read()
     snap = open(snap_path, encoding="utf-8").read()
     mock = ("<script>window.__SNAP=" + snap + ";"
             "window.fetch=async(p)=>({ok:true,json:async()=>p.startsWith('/api/snapshot')?window.__SNAP:"
@@ -38,6 +39,7 @@ def build_page(snap_path):
             "try{if(!sessionStorage.getItem('keep')){localStorage.clear();sessionStorage.setItem('keep','1')}}catch(e){}"
             "</script>")
     html = html.replace('<script src="lightweight-charts.js"></script>', "<script>" + lib + "</script>" + mock)
+    html = html.replace('<script src="mtf_ema.js"></script>', "<script>" + mtf + "</script>")
     html = html.replace('<script src="app.js"></script>', "<script>" + app + "</script>")
     html = html.replace('<script src="draw.js"></script>', "<script>" + draw + "</script>")
     path = os.path.join(tempfile.gettempdir(), "dal_ui_test.html")
@@ -1057,6 +1059,28 @@ def drawing_texts_under_candles(ui):
     assert order[:3] == ["texts", "candles", "shapes"], f"порядок слоёв: {order}"
     assert ui.js("DRAW.shapes().length") >= 3
     ui.js("DRAW.clear()")
+
+
+@test
+def mtf_ema_lines_and_settings(ui):
+    """MTF EMA: четыре линии по умолчанию рисуются; ТФ и период меняются в окне настроек; выключенная не рисуется."""
+    ui.reset("15")
+    lines = [d for d in ui.drawn("mtfema") if d["kind"] == "line"]
+    assert [(d["tf"], d["len"]) for d in lines] == [("60", 50), ("60", 200), ("240", 50), ("240", 200), ("1440", 50), ("", 21)]
+    assert lines[0]["pts"] > 0 and lines[4]["pts"] == 0 and lines[5]["pts"] == 0, lines
+    assert [d["labels"] for d in lines[:4]] == [1, 1, 1, 1], "подпись должна быть одна — у последней свечи"
+    ui.js("openSettings('mtfema')")
+    rows = ui.pg.locator("#setBody .row")
+    assert rows.count() == 6, rows.count()
+    row5 = rows.nth(4)                        # EMA 5 — выключена
+    row5.locator("input[type=checkbox]").check()
+    row5.locator("select").select_option("15")
+    row5.locator("input[type=number]").fill("21")
+    row5.locator("input[type=number]").dispatch_event("change")
+    ui.pg.click("#setOk")
+    got = {(d["idx"], d["tf"], d["len"]): d["pts"] for d in ui.drawn("mtfema") if d["kind"] == "line"}
+    assert got[(4, "15", 21)] > 0, got
+    ui.js("state.cfg.mtfema = clone(CAT.mtfema.defaults); requestPaint()")
 
 
 @test

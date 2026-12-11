@@ -122,6 +122,9 @@ def main():
     fails = 0
 
     print("── 1. Юнит-тесты")
+    r = subprocess.run(["node", os.path.join("tests", "mtf_ema_test.js")], cwd=ROOT, capture_output=True, text=True)
+    print(f"  {'ok  ' if r.returncode == 0 else 'FAIL'} mtf_ema_test.js")
+    fails += r.returncode != 0
     for t in ("test_fibdiv.py", "test_structure.py", "test_poi.py", "test_blocks_liq.py", "test_live.py"):
         code, out = run([os.path.join("tests", t)])
         bad = [l for l in out.splitlines() if l.startswith("FAIL")]
