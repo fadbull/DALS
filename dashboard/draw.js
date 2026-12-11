@@ -412,11 +412,55 @@
     else ctx.setLineDash([]);
   }
 
-  function drawShape(ctx, shape, W, H, isSelected) {
+  // Текстовые части фигуры (цена hline, надпись text, подпись) — отдельный проход,
+  // чтобы app.js мог рисовать их ПОД свечами: phase 'texts' — только они, 'shapes' — всё остальное.
+  function drawTextParts(ctx, shape, coords, W) {
+    const { kind, color, alpha } = shape;
+    if (kind === 'hline') {
+      const s = getSeries();
+      if (s) {
+        const y = coords[0].y;
+        const p = coords[0].p;
+        const fmt = s.priceFormatter ? s.priceFormatter().format(p) : p.toFixed(2);
+        const fs = 11;
+        ctx.save();
+        ctx.font = `${fs}px system-ui, sans-serif`;
+        const tw = ctx.measureText(fmt).width;
+        const pad = 4;
+        const rx = W - tw - pad * 2;
+        const ry = y - fs / 2 - 2;
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 1;
+        ctx.fillRect(rx, ry, tw + pad * 2, fs + 4);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(fmt, rx + pad, y + fs / 2 - 1);
+        ctx.restore();
+      }
+    } else if (kind === 'text') {
+      const box = textBox(shape);
+      if (!box) return;
+      const size = shape.w || TEXT_SIZE;
+      ctx.save();
+      ctx.font = `${size}px system-ui, sans-serif`;
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha != null ? alpha : 1;
+      const lines = (shape.text || '').split('\n');
+      const lineH = size * 1.25;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], box.x, box.y + i * lineH);
+      }
+      ctx.restore();
+    }
+    drawLabel(ctx, shape, coords, W);
+  }
+
+  function drawShape(ctx, shape, W, H, isSelected, phase) {
     const { kind, pts, color, w, dash, alpha, fill } = shape;
     if (!pts || pts.length === 0) return;
     const coords = getShapeCoords(shape);
     if (!coords) return;
+    if (phase === 'texts') { drawTextParts(ctx, shape, coords, W); return; }
 
     ctx.save();
     ctx.strokeStyle = color;
@@ -486,39 +530,9 @@
       ctx.moveTo(0, y);
       ctx.lineTo(W, y);
       ctx.stroke();
-      // метка цены справа
-      const s = getSeries();
-      if (s) {
-        const p = coords[0].p;
-        const fmt = s.priceFormatter ? s.priceFormatter().format(p) : p.toFixed(2);
-        const fs = 11;
-        ctx.font = `${fs}px system-ui, sans-serif`;
-        const tw = ctx.measureText(fmt).width;
-        const pad = 4;
-        const rx = W - tw - pad * 2;
-        const ry = y - fs / 2 - 2;
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 1;
-        ctx.fillRect(rx, ry, tw + pad * 2, fs + 4);
-        ctx.fillStyle = '#fff';
-        ctx.fillText(fmt, rx + pad, y + fs / 2 - 1);
-      }
-    } else if (kind === 'text') {
-      const box = textBox(shape);
-      if (!box) return;
-      const size = shape.w || TEXT_SIZE;
-      ctx.font = `${size}px system-ui, sans-serif`;
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = color;
-      ctx.globalAlpha = alpha != null ? alpha : 1;
-      const lines = (shape.text || '').split('\n');
-      const lineH = size * 1.25;
-      for (let i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], box.x, box.y + i * lineH);
-      }
     }
     ctx.restore();
-    drawLabel(ctx, shape, coords, W);
+    if (phase !== 'shapes') drawTextParts(ctx, shape, coords, W);
 
     // ручки выделенной фигуры
     if (isSelected) {
@@ -693,13 +707,18 @@
   }
 
   // ---------- Отрисовка всего слоя ----------
+  window.paintDrawingTexts = function paintDrawingTexts(ctx, W, H) {
+    if (!getSym()) return;
+    for (const sh of shapes()) drawShape(ctx, sh, W, H, false, 'texts');
+  };
+
   window.paintDrawings = function paintDrawings(ctx, W, H) {
     const sym = getSym();
     if (!sym) return;
     const arr = shapes();
     for (const sh of arr) {
       const sel = sh.id === ds.selectedId;
-      drawShape(ctx, sh, W, H, sel);
+      drawShape(ctx, sh, W, H, sel, 'shapes');
       window.rec?.('draw', { kind: sh.kind, id: sh.id, sel, label: sh.label || '' });
     }
     if (ds.draft) {
@@ -1609,7 +1628,7 @@
     // перезагрузка при смене символа
     let lastSym = getSym();
     const origPaintDrawings = window.paintDrawings;
-    window.paintDrawings = function (ctx, W, H) {
+    const syncSym = () => {
       const sym = getSym();
       if (sym !== lastSym) {
         lastSym = sym;
@@ -1617,8 +1636,10 @@
         updateToolbar();
         deselect();
       }
-      return origPaintDrawings(ctx, W, H);
     };
+    const origTexts = window.paintDrawingTexts;
+    window.paintDrawingTexts = function (ctx, W, H) { syncSym(); return origTexts(ctx, W, H); };
+    window.paintDrawings = function (ctx, W, H) { syncSym(); return origPaintDrawings(ctx, W, H); };
   }
 
   if (document.readyState === 'loading') {

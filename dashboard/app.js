@@ -444,6 +444,8 @@ function paint(){
   if (on('sess')) paintSess(ctx, T, W, H);
   if (on('dal')) paintDal(ctx, W, H);
   flushLabels(ctx, W, H);
+  // тексты рисунков — под свечами, чтобы не перекрывать их; сами фигуры — поверх
+  if (typeof paintDrawingTexts === 'function') paintDrawingTexts(ctx, W, H);
   paintCandlesTop(ctx, W, H);        // свечи поверх зон и подписей (индикатор «Свечи»)
   if (typeof paintDrawings === 'function') paintDrawings(ctx, W, H);   // рисунки пользователя (draw.js) — поверх свечей
   ctx.restore();
@@ -465,8 +467,9 @@ function pdLayout(W){
   return {colL, colR: colL + PD_W, end: colL + PD_W + PD_LBL};
 }
 function paintPdColumn(ctx, S, key, W, H){
-  const L = pdLayout(W); if (!L) return;
+  const L = pdLayout(W); if (!L) return 'Премиум/дисконт: справа от последней свечи нет места — сдвиньте график влево';
   const z = S.zone, up = S.trend > 0;
+  let shown = 0;
   const at = f => up ? z.hi - (z.hi - z.lo) * f : z.lo + (z.hi - z.lo) * f;
   const segs = [[0, .5, up ? 'PREMIUM' : 'DISCOUNT', 'rgba(242,54,69,.24)'],
                 [.5, .786, 'OTE', 'rgba(41,98,255,.24)'],
@@ -475,6 +478,7 @@ function paintPdColumn(ctx, S, key, W, H){
     const ya = yOf(at(a)), yb = yOf(at(b)); if (ya == null || yb == null) return;
     const top = Math.max(-2, Math.min(ya, yb)), bot = Math.min(H + 2, Math.max(ya, yb));
     if (bot <= top) return;
+    shown++;
     ctx.fillStyle = fill; ctx.fillRect(L.colL, top, PD_W, bot - top);
     const mid = (top + bot) / 2;
     if (bot - top > 14) lbl(3, L.colR + 5, mid, name, '#787b86', {bg: 'rgba(255,255,255,0)'});
@@ -483,6 +487,7 @@ function paintPdColumn(ctx, S, key, W, H){
       ctx.fillText(up ? '↑' : '↓', L.colL + PD_W / 2, mid); ctx.font = FONT;
     }
   });
+  if (!shown) return 'Премиум/дисконт: зона вне видимых цен';
   [0, .5, .786, 1].forEach(f => {
     const y = yOf(at(f)); if (y == null || y < 0 || y > H) return;
     lbl(4, L.colR + 5, y, f === 0 ? '0' : f === 1 ? '1' : String(f), '#5d606b', {bg: 'rgba(255,255,255,.6)'});
@@ -811,7 +816,7 @@ function paintStructure(ctx, T, W, H){
     lbl(4, xe - 2, y - 7, name + ' ' + fmt(o.p, d.precision), col, {align: 'right'});
   };
   if (c.levels){ lvl(S.bos, 'BOS', '#6a1b9a', []); lvl(S.conf, 'Confirm', '#5d606b', [6, 3]); }
-  if (c.pd && S.zone && S.bos) paintPdColumn(ctx, S, key, W, H);
+  const pdWhy = c.pd && (S.zone && S.bos ? paintPdColumn(ctx, S, key, W, H) : 'Премиум/дисконт: импульс не определён');
   if (c.sms && S.weak){
     const w = S.weak, hiSide = S.trend < 0;
     const taken = candles().some(b => b.time > w.t && (hiSide ? b.high > w.p : b.low < w.p));
@@ -868,7 +873,8 @@ function paintStructure(ctx, T, W, H){
     c.levels && !S.bos && ['levels', 'BOS: тренд не определён'],
     c.sms && (!w ? ['sms', 'SMS: слабой вершины нет'] : candles().some(b => b.time > w.t && (hiSide ? b.high > w.p : b.low < w.p)) && ['sms', 'SMS: слабая вершина уже снята']),
     c.shift && (!S.shift ? ['shift', 'Shift: раннего слома нет'] : c.shiftPoi && !shInPoi(S.shift) && ['shift', 'Shift: вне зоны интереса старшего ТФ']),
-    c.inbos && !S.inbos && !(S.in_breaks || []).length && ['inbos', 'inBoS: коррекция не развернулась внутри']
+    c.inbos && !S.inbos && !(S.in_breaks || []).length && ['inbos', 'inBoS: коррекция не развернулась внутри'],
+    pdWhy && ['pd', pdWhy]
   ].filter(Boolean);
   why.forEach(([k, text]) => rec('structure', {kind: 'absent', key: k, why: text, tf: key}));
   if (why.length){

@@ -1003,7 +1003,7 @@ def structure_options_drawn_or_explained(ui):
     почему сейчас рисовать нечего. Проверяется на всех символах, ТФ и длинах свинга снимка."""
     drawn_kinds = {"breaks": {"break"}, "levels": {"level:BOS", "level:Confirm"},
                    "sms": {"level:слабый хай", "level:слабый лой"}, "shift": {"shift"},
-                   "inbos": {"level:inBoS", "inbreak"}}
+                   "inbos": {"level:inBoS", "inbreak"}, "pd": {"pd"}}
     silent = []
     for sym in ui.js("Object.keys(DATA)"):
         for tf in ("5", "15", "60", "240"):
@@ -1018,6 +1018,45 @@ def structure_options_drawn_or_explained(ui):
                     if not (got & kinds) and k not in why:
                         silent.append(f"{sym} {tf} swing {swing}: {k}")
     assert not silent, "галочка включена, но на графике ни элемента, ни объяснения: " + "; ".join(silent[:8])
+    # последняя свеча у правого края — столбику негде встать: он не пропадает молча
+    ui.reset("15")
+    ui.js("Object.assign(state.cfg.structure, {pd: true}); chart.timeScale().applyOptions({rightOffset: 0}); "
+          "chart.timeScale().scrollToRealTime(); requestPaint()")
+    ui.pg.wait_for_timeout(300)
+    why = {d["key"] for d in ui.drawn("structure") if d["kind"] == "absent"}
+    kinds = {d["kind"] for d in ui.drawn("structure")}
+    ui.js("chart.timeScale().applyOptions({rightOffset: 45})")
+    assert "pd" in kinds or "pd" in why, "столбик премиум/дисконт пропал без объяснения"
+
+
+@test
+def drawing_texts_under_candles(ui):
+    """Подписи, текст и ценник рисунков идут ДО свечей, фигуры — ПОСЛЕ: текст не перекрывает свечи."""
+    ui.reset("60")
+    ui.js("DRAW.clear()")
+    ui.js("""(() => {
+      const t = chart.timeScale(), r = t.getVisibleLogicalRange();
+      const c = candles()[Math.round((r.from + r.to) / 2)];
+      const x = xOfTime(c.time), y = yOf(c.close);
+      const mid = [{t: c.time, p: c.close}];
+      DRAW.shapes().push({id: 'tt1', kind: 'text', text: 'Тест', pts: mid, color: '#2962ff', w: 14});
+      DRAW.shapes().push({id: 'tt2', kind: 'hline', pts: mid, color: '#2962ff', w: 1, label: 'подпись'});
+      DRAW.shapes().push({id: 'tt3', kind: 'line', pts: [mid[0], {t: c.time, p: c.close * 1.01}], color: '#2962ff', w: 1, label: 'л'});
+    })()""")
+    order = ui.js("""(() => {
+      const log = [], o = {t: window.paintDrawingTexts, c: paintCandlesTop, s: window.paintDrawings};
+      window.paintDrawingTexts = (...a) => { log.push('texts'); return o.t(...a); };
+      paintCandlesTop = (...a) => { log.push('candles'); return o.c(...a); };
+      window.paintDrawings = (...a) => { log.push('shapes'); return o.s(...a); };
+      requestPaint();
+      return new Promise(res => setTimeout(() => {
+        window.paintDrawingTexts = o.t; paintCandlesTop = o.c; window.paintDrawings = o.s;
+        res(log);
+      }, 400));
+    })()""")
+    assert order[:3] == ["texts", "candles", "shapes"], f"порядок слоёв: {order}"
+    assert ui.js("DRAW.shapes().length") >= 3
+    ui.js("DRAW.clear()")
 
 
 @test
