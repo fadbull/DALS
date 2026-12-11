@@ -1,18 +1,18 @@
-# Graph Report - BTCLevels  (2026-12-10)
+# Graph Report - BTCLevels  (2026-12-11)
 
 ## Corpus Check
-- 66 files · ~146,861 words
+- 66 files · ~147,437 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .npz 21, (none) 2, .pine 2)
 - WARNING: 25 of 97 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1029 nodes · 2299 edges · 73 communities (48 shown, 25 thin omitted)
+- 1033 nodes · 2306 edges · 78 communities (50 shown, 28 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 113 edges (avg confidence: 0.84)
 - Token cost: 178,235 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2461efde`
+- Built from commit: `2b06f95c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -72,6 +72,7 @@
 - compute_levels
 - dal_levels.py
 - analyze
+- pivot_known
 - channel_lines
 - main
 - make_feed
@@ -88,10 +89,14 @@
 - ux_last_price_on_scale
 - view_survives_reload
 - drawing_label_and_copy
+- test_live_net.py
+- tools_patch_tf.py
+- test_inbos_inside_correction
 - structure_options_drawn_or_explained
+- drawing_texts_under_candles
 
 ## God Nodes (most connected - your core abstractions)
-1. `test()` - 53 edges
+1. `test()` - 54 edges
 2. `build_tools()` - 22 edges
 3. `onMouseDown()` - 21 edges
 4. `pivots_33()` - 21 edges
@@ -131,7 +136,7 @@
 - **Правила Nemotron-кодогенерации в CLAUDE.md** — claude_md_nemotron_codegen_rule, claude_setup_claude_md_nemotron_codegen_rule, zadacha_find_poi_v2_spec [INFERRED 0.85]
 - **POI lifecycle: forecast, verify, break, retest** — methodology_urok1_poizones_forecast_zone, methodology_urok1_poizones_verification, methodology_urok1_poizones_breakout_hold, methodology_urok1_poizones_cycle_adaptation [INFERRED 0.85]
 
-## Communities (73 total, 25 thin omitted)
+## Communities (78 total, 28 thin omitted)
 
 ### Community 0 - "Дашборд app.js"
 Cohesion: 0.06
@@ -147,27 +152,27 @@ Nodes (27): all_symbols_and_tfs(), blocks_count_swept_ended(), dal_lines(), fib_
 
 ### Community 3 - "dal_poi.py"
 Cohesion: 0.06
-Nodes (30): Points of interest (yellow zones, dal_poi.py), _bodies(), build_poi(), _dedup(), find_poi(), find_poi_htf(), find_poi_kde(), find_poi_tight() (+22 more)
+Nodes (32): Points of interest (yellow zones, dal_poi.py), atr(), _bodies(), build_poi(), _dedup(), find_poi(), find_poi_htf(), find_poi_kde() (+24 more)
 
 ### Community 4 - "Движок FibDiv"
 Cohesion: 0.08
 Nodes (38): evaluate(), find_impulses(), grid_levels(), grids_for_tf(), add(), parents(), _key(), latest_grid() (+30 more)
 
 ### Community 5 - "json"
-Cohesion: 0.20
-Nodes (12): fetch5m(), fetch_tf(), get(), http_json(), check(), main(), run_mode(), free_port() (+4 more)
+Cohesion: 0.18
+Nodes (11): fetch5m(), fetch_tf(), get(), main(), metrics(), run(), free_port(), main() (+3 more)
 
 ### Community 6 - "test_structure.py"
-Cohesion: 0.15
-Nodes (11): find_fvgs(), _life(), bars(), test_bpr(), test_fvg_wick_does_not_kill(), test_ifvg_vs_worked_out(), test_inbos_from_lower_tf(), test_inbos_inside_correction() (+3 more)
+Cohesion: 0.18
+Nodes (10): find_fvgs(), _life(), bars(), test_bpr(), test_fvg_wick_does_not_kill(), test_ifvg_vs_worked_out(), test_inbos_from_lower_tf(), test_no_inbos_break_without_internal_counter_trend() (+2 more)
 
 ### Community 7 - "dal_tools.py"
 Cohesion: 0.09
-Nodes (19): Smart Money markup (dal_tools.py), main(), ob_events(), placebo(), resample(), run(), stats(), build_fvgs() (+11 more)
+Nodes (20): Smart Money markup (dal_tools.py), main(), ob_events(), placebo(), resample(), run(), stats(), build_blocks() (+12 more)
 
 ### Community 8 - "Бэклог дашборда"
-Cohesion: 0.07
-Nodes (32): Backtest OB-as-POI setup with placebo, Order blocks D/S (OB, Demand/Supply, SCOB, Breaker), Backlog of dashboard improvements, KandlView UX reference, Seven trader methodichki (source), Task 0: KandlView-style dashboard framework, Task 10: RSI with divergence, Task 11: CME Open and Sunday Open (+24 more)
+Cohesion: 0.08
+Nodes (29): Backlog of dashboard improvements, KandlView UX reference, Seven trader methodichki (source), Task 0: KandlView-style dashboard framework, Task 10: RSI with divergence, Task 11: CME Open and Sunday Open, Task 1: FibDiv, Task 3: Yellow zones of interest (+21 more)
 
 ### Community 9 - "dal_structure.py"
 Cohesion: 0.17
@@ -186,20 +191,20 @@ Cohesion: 0.12
 Nodes (19): addBox, addLine, applyScale, bindVerticalPan, buildSeries, DAL levels (VAH/POC/VAL volume profile), DATA (symbols, candles, levels, tools), drawLevels (+11 more)
 
 ### Community 13 - "dal_server.py"
-Cohesion: 0.16
-Nodes (13): fetch_1m(), fetch_tick_size(), load_klines(), emit_once(), emitter(), log(), loop(), main() (+5 more)
+Cohesion: 0.18
+Nodes (11): load_klines(), emit_once(), emitter(), log(), loop(), main(), QuietServer, rebuild_candles() (+3 more)
 
 ### Community 14 - "MinuteBook"
 Cohesion: 0.18
 Nodes (3): MinuteBook, RawBook, test_minutebook_trades_and_confirm()
 
 ### Community 15 - "sys"
-Cohesion: 0.10
-Nodes (13): build_client(), build_prompt(), chat_completion(), extract_code(), main(), parse_args(), read_text(), run_script() (+5 more)
+Cohesion: 0.17
+Nodes (8): build_client(), build_prompt(), chat_completion(), extract_code(), main(), parse_args(), read_text(), run_script()
 
 ### Community 16 - "draw.js"
-Cohesion: 0.11
-Nodes (63): addShape(), bindEvents(), buildToolbar(), cancelDraft(), clear(), clearAllWithConfirm(), clearShapes(), cloneShape() (+55 more)
+Cohesion: 0.10
+Nodes (64): addShape(), bindEvents(), buildToolbar(), cancelDraft(), clear(), clearAllWithConfirm(), clearShapes(), cloneShape() (+56 more)
 
 ### Community 18 - "FibDiv: правила методички"
 Cohesion: 0.18
@@ -219,7 +224,7 @@ Nodes (10): blocks_filters(), blocks_not_below(), fib_auto_chip_off_hides_tf(), 
 
 ### Community 22 - "test_blocks_liq.py"
 Cohesion: 0.10
-Nodes (20): Liquidity: fractals, EQH/EQL, PDH/PDL sweep, build_blocks(), find_blocks(), _life(), _swept_left(), atr(), build_liquidity(), equal_levels() (+12 more)
+Nodes (20): Backtest OB-as-POI setup with placebo, Order blocks D/S (OB, Demand/Supply, SCOB, Breaker), Liquidity: fractals, EQH/EQL, PDH/PDL sweep, Task 4: Blocks D/S, find_blocks(), _life(), _swept_left(), build_liquidity() (+12 more)
 
 ### Community 23 - "Структура: BOS/Confirm"
 Cohesion: 0.17
@@ -230,8 +235,8 @@ Cohesion: 0.20
 Nodes (9): FVG (Fair Value Gap) imbalance, Three FVG selection rules (session, BOS+hold, 'why'), IFVG (inversion FVG), Approach scenarios: liquidity 'christmas tree' vs 'volume' impulse, Trade 1: short via IFVG after PXV sweep with EMA bouquet, Trade 2: risky short without liquidity shelf, manual exit, PXV level (volume level, pXWv family), BTCUSDT trading day breakdown (levels, POI, MTF entries) (+1 more)
 
 ### Community 25 - "pivots_33"
-Cohesion: 0.08
-Nodes (19): Nemotron answer: find_poi_v2, Extreme vertex includes shadow in band, find_poi_v2 generated code, Candle step counting for main-direction 3 steps, POI band merging into zones (greedy by lower bound), Nemotron answer: pivots_33 v1, pivots_33 generated code (v1), RULE33 constant and pivot_known (+11 more)
+Cohesion: 0.11
+Nodes (9): Nemotron answer: find_poi_v2, Extreme vertex includes shadow in band, find_poi_v2 generated code, Candle step counting for main-direction 3 steps, POI band merging into zones (greedy by lower bound), pivots_33(), find_poi_v2(), test_rule33_lesson3_counter_candles() (+1 more)
 
 ### Community 27 - "Сервер: HTTP Handler"
 Cohesion: 0.33
@@ -298,16 +303,20 @@ Cohesion: 0.40
 Nodes (5): Fractal liquidity, SCOB (Single Candle Order Block), Demand / Supply zones, Scob (single candle order block), Golden rule: target of arrival and target of departure (liquidity)
 
 ### Community 52 - "compute_levels"
-Cohesion: 0.25
+Cohesion: 0.22
 Nodes (5): compute_levels(), periods(), volume_profile(), ms(), run()
 
 ### Community 54 - "dal_levels.py"
 Cohesion: 0.17
-Nodes (11): build_html(), fetch_daily(), fetch_klines(), get_lib(), http_bytes(), main(), resample(), span_label() (+3 more)
+Nodes (12): build_html(), fetch_daily(), fetch_klines(), fetch_tick_size(), get_lib(), http_bytes(), main(), resample() (+4 more)
 
 ### Community 55 - "analyze"
-Cohesion: 0.21
-Nodes (9): analyze(), lvl(), struct_ext(), path(), test_break_by_close_after_wick_sweep_of_bos(), test_build_structure_smoke(), test_confirm_then_bos(), test_sms_weak_low() (+1 more)
+Cohesion: 0.20
+Nodes (9): analyze(), lvl(), struct_ext(), path(), test_break_by_close_after_wick_sweep_of_bos(), test_build_structure_smoke(), test_confirm_then_bos(), test_labels() (+1 more)
+
+### Community 56 - "pivot_known"
+Cohesion: 0.24
+Nodes (10): Nemotron answer: pivots_33 v1, pivots_33 generated code (v1), RULE33 constant and pivot_known, Nemotron answer: pivots_33 v2, pivots_33 generated code (v2), RULE33 constant and pivot_known, Nemotron answer: pivots_33 v3, pivots_33 generated code (v3) (+2 more)
 
 ### Community 57 - "channel_lines"
 Cohesion: 0.33
@@ -318,32 +327,36 @@ Cohesion: 0.29
 Nodes (4): make_feed(), fetch_1m(), test_confirm_rest_heals_hole_after_sleep(), test_rest_down_goes_to_poll_and_back()
 
 ### Community 60 - "drawing_edit"
-Cohesion: 0.67
+Cohesion: 0.50
 Nodes (3): drawing_edit(), drag(), draw()
 
 ### Community 63 - "_push"
 Cohesion: 0.50
 Nodes (4): live_prev_bar_correction(), live_status_modes(), live_stream_updates_bar(), _push()
 
+### Community 73 - "test_live_net.py"
+Cohesion: 0.46
+Nodes (5): fetch_1m(), http_json(), check(), main(), run_mode()
+
 ## Knowledge Gaps
 - **91 isolated node(s):** `Фильтр значимых зон и безопасный ретест`, `Стили торговли: скальпинг, интрадей, свинг`, `Урок 1 (часть 2): Логика POI, предвзятость, разбор вопросов (OPUSDT, POLUSDT)`, `addBox`, `addLine` (+86 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 345 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 347 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Backlog of dashboard improvements` connect `Бэклог дашборда` to `Структура 3+3`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `find_poi_v2()` connect `dal_poi.py` to `pivots_33`, `POI HTF и v2`, `dal_tools.py`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **What connects `Фильтр значимых зон и безопасный ретест`, `Стили торговли: скальпинг, интрадей, свинг`, `Урок 1 (часть 2): Логика POI, предвзятость, разбор вопросов (OPUSDT, POLUSDT)` to the rest of the system?**
   _91 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Дашборд app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0579785392869505 - nodes in this community are weakly interconnected._
-- **Why does `find_poi_v2()` connect `dal_poi.py` to `pivots_33`, `POI HTF и v2`, `test_blocks_liq.py`, `dal_tools.py`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `pivots_33()` connect `pivots_33` to `dal_poi.py`, `Структура 3+3`, `json`, `test_structure.py`, `dal_structure.py`, `test_blocks_liq.py`, `pivot_known`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `ui_test.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12643678160919541 - nodes in this community are weakly interconnected._
-- **Why does `POI v2 per Urok1 (find_poi_v2, 3+2 pivots, body bounds)` connect `POI HTF и v2` to `Зона интереса старшего ТФ (СТФ)`, `dal_poi.py`, `Структура 3+3`, `FibDiv: роли и матрёшка`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `Backlog of dashboard improvements` connect `Бэклог дашборда` to `Структура 3+3`, `test_blocks_liq.py`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `dal_poi.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.06174863387978142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.061507936507936505 - nodes in this community are weakly interconnected._
