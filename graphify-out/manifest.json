@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "dashboard/app.js": {
-    "mtime": 1796977758.1983557,
-    "seen": 1796977956.273694,
-    "ast_hash": "224e76eb95e9d734b9eb28ce2e2faa48",
+    "mtime": 1797582853.2980955,
+    "seen": 1797582873.6776772,
+    "ast_hash": "4579e6aa45a98288bcf0dd7da673ef71",
     "semantic_hash": ""
   },
   "tests/baseline.json": {
@@ -180,9 +180,9 @@
     "semantic_hash": "932a8b5a67f5ff148b780f1d901c02a3"
   },
   "tests/ui_test.py": {
-    "mtime": 1796978211.967028,
-    "seen": 1796978278.171465,
-    "ast_hash": "288e6f6adc4e25e6fdd5bdbc10b6d55f",
+    "mtime": 1797584293.0869193,
+    "seen": 1797584500.349598,
+    "ast_hash": "5a9b19d166fcf817d6b33516baefed01",
     "semantic_hash": ""
   },
   "verify_nov.py": {
@@ -192,10 +192,10 @@
     "semantic_hash": "e47f05c9fb949b6332ec2d558d7fce69"
   },
   "BACKLOG.md": {
-    "mtime": 1795889613.6372771,
-    "seen": 1795897794.176804,
-    "ast_hash": "9fd41b70d2d61916747a078243ddcdd2",
-    "semantic_hash": "9fd41b70d2d61916747a078243ddcdd2"
+    "mtime": 1797582800.0541217,
+    "seen": 1797582811.187846,
+    "ast_hash": "c434827eef9c9d30390efcb79ad18b2f",
+    "semantic_hash": ""
   },
   "CLAUDE.md": {
     "mtime": 1796927929.3353653,
@@ -234,9 +234,9 @@
     "semantic_hash": "8d99be03897521ff5ab0f2477768a4fb"
   },
   "dashboard/index.html": {
-    "mtime": 1796977754.8541255,
-    "seen": 1796977956.273717,
-    "ast_hash": "17ae2d7014b08e441db51b978b2f1d6d",
+    "mtime": 1797582566.307347,
+    "seen": 1797582811.18785,
+    "ast_hash": "a40b17502ddf15bb28c70d36fcdb21ec",
     "semantic_hash": ""
   },
   "\u0421\u0422\u0420\u0410\u0422\u0415\u0413\u0418\u042f.md": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "dashboard/draw.js": {
-    "mtime": 1796977039.2231934,
-    "seen": 1796977418.668617,
-    "ast_hash": "c5a4a21f5767125fd1734987611f0ab5",
+    "mtime": 1797584528.902706,
+    "seen": 1797584541.198514,
+    "ast_hash": "5f570c0d681fc1ad2d505abe61aacdc8",
     "semantic_hash": ""
   },
   "dashboard/mtf_ema.js": {
@@ -441,6 +441,54 @@
     "mtime": 1796977772.3555944,
     "seen": 1796977956.2737,
     "ast_hash": "66e263c11f558f0ab9ced4e82a717647",
+    "semantic_hash": ""
+  },
+  "dashboard/draw_templates.js": {
+    "mtime": 1797521157.4904773,
+    "seen": 1797536694.778977,
+    "ast_hash": "6b0449c0a6c882f777fafd8212b2a244",
+    "semantic_hash": ""
+  },
+  "tests/manual_fib_test.js": {
+    "mtime": 1797542366.626991,
+    "seen": 1797582811.18783,
+    "ast_hash": "1ec19fd508a54c95c49f5cca8c0e81ee",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797537830.583378,
+    "seen": 1797540275.6865091,
+    "ast_hash": "e2c9bc45b7f2989506c918e23388acfb",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1796979418.3871226,
+    "seen": 1797536694.779009,
+    "ast_hash": "06389cea078f14199809f11168988ed9",
+    "semantic_hash": ""
+  },
+  "\u0417\u0410\u0414\u0410\u0427\u0410_\u0448\u0430\u0431\u043b\u043e\u043d\u044b.md": {
+    "mtime": 1797520858.213987,
+    "seen": 1797536694.779011,
+    "ast_hash": "86dac54d65e0456b1258cbad53fba7bd",
+    "semantic_hash": ""
+  },
+  ".github/copilot-instructions.md": {
+    "mtime": 1797536765.4030929,
+    "seen": 1797540275.686504,
+    "ast_hash": "0322178cda7f9e3b46258e72a51cd549",
+    "semantic_hash": ""
+  },
+  "dashboard/rsi.js": {
+    "mtime": 1797582390.7671525,
+    "seen": 1797582811.187825,
+    "ast_hash": "f61646c3768f26c5553ed25cfb7b6043",
+    "semantic_hash": ""
+  },
+  "tests/rsi_test.js": {
+    "mtime": 1797582525.9408212,
+    "seen": 1797582811.187831,
+    "ast_hash": "7872f167edb075e2f76fa267f8fe31d0",
     "semantic_hash": ""
   }
 }

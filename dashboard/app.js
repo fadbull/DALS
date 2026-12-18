@@ -26,6 +26,35 @@ const CATALOG = [
   {id:'mtfema', name:'MTF EMA — скользящие старших таймфреймов', short:'MTF EMA',
    defaults:JSON.parse(JSON.stringify(MTFEMA.DEFAULTS)),
    schema:[{type:'mtfema'}]},
+  {id:'rsi', name:'RSI с дивергенцией', short:'RSI',
+   defaults:{tf:'chart', period:14, source:'close', left:3, right:3, minDistance:5, maxDistance:60,
+     bull:true, hiddenBull:false, bear:true, hiddenBear:false, onChart:false,
+     tf1On:true, tf1:'1', tf2On:true, tf2:'3', tf3On:false, tf3:'5',
+     lineColor:'#2962ff', levelColor:'#aab1bf', backgroundColor:'#2962ff',
+     bullColor:'#089981', hiddenBullColor:'#55a88a', bearColor:'#f23645', hiddenBearColor:'#d88790'},
+   schema:[
+     {type:'select', key:'tf', label:'Таймфрейм RSI', options:[['chart','как на графике'], ...TFLIST.map(([name, value]) => [value, name])]},
+     {type:'number', key:'period', label:'Период RSI', min:2, max:500},
+     {type:'select', key:'source', label:'Источник', options:[['close','Close'],['open','Open'],['high','High'],['low','Low'],['hl2','HL2'],['hlc3','HLC3'],['ohlc4','OHLC4']]},
+     {type:'number', key:'right', label:'Свечей справа от разворота', min:1, max:50},
+     {type:'number', key:'left', label:'Свечей слева от разворота', min:1, max:50},
+     {type:'number', key:'maxDistance', label:'Наибольшее расстояние', min:1, max:500},
+     {type:'number', key:'minDistance', label:'Наименьшее расстояние', min:1, max:500},
+     {type:'bool', key:'bull', label:'Бычья дивергенция (Bull)'},
+     {type:'bool', key:'hiddenBull', label:'Скрытая бычья (H Bull)'},
+     {type:'bool', key:'bear', label:'Медвежья дивергенция (Bear)'},
+     {type:'bool', key:'hiddenBear', label:'Скрытая медвежья (H Bear)'},
+     {type:'bool', key:'onChart', label:'Дивергенции на графике цены'},
+     ...[1, 2, 3].flatMap(n => [
+       {type:'bool', key:'tf' + n + 'On', label:'Таймфрейм дивергенций ' + n},
+       {type:'select', key:'tf' + n, label:'ТФ дивергенций ' + n, options:TFLIST.map(([name, value]) => [value, name])}]),
+     {type:'color', key:'lineColor', label:'Цвет RSI'},
+     {type:'color', key:'levelColor', label:'Цвет уровней 70 / 50 / 30'},
+     {type:'color', key:'backgroundColor', label:'Цвет фона 70–30'},
+     {type:'color', key:'bullColor', label:'Цвет бычьей'},
+     {type:'color', key:'hiddenBullColor', label:'Цвет скрытой бычьей'},
+     {type:'color', key:'bearColor', label:'Цвет медвежьей'},
+     {type:'color', key:'hiddenBearColor', label:'Цвет скрытой медвежьей'}]},
   {id:'fibdiv', name:'FibDiv — сетка крупного капитала', short:'FibDiv',
    defaults:{tfMode:'auto', tf:{'1D':true,'4h':true,'1h':true,'15m':true,'5m':true},
              role:{main:true, against:false, with:false, fresh:false},
@@ -108,13 +137,15 @@ const CATALOG = [
    schema:[{type:'chips', key:'keys', label:'Уровни', hint:'Снятый уровень обрывается на свече снятия и бледнеет, неснятый идёт вправо.'}]},
 ];
 const SOON = ['Сессии и килл-зоны · AH/AL',
-              'MTF EMA', 'RSI с дивергенцией', 'CME Open · Sunday Open'];
+              'MTF EMA', 'CME Open · Sunday Open'];
 const CAT = Object.fromEntries(CATALOG.map(c => [c.id, c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const LS_KEY = 'dalchart.v9';
+const MANUAL_FIB_DEFAULTS = {levels:[-0.27, -0.18, 0, 0.5, 0.618, 0.786, 1, 1.5, 1.618].map(value => ({value, enabled:true}))};
 const state = {
   sym: null, tf: '60', side: false, legendCollapsed: false,
+  manualFib: clone(MANUAL_FIB_DEFAULTS),
   active: [{id:'poi', vis:true}, {id:'structure', vis:true}, {id:'liq', vis:true}, {id:'blocks', vis:false}, {id:'fvg', vis:true}, {id:'fibdiv', vis:true}, {id:'dal', vis:true}, {id:'sess', vis:true}, {id:'candles', vis:true}, {id:'mtfema', vis:true}],
   cfg: Object.fromEntries(CATALOG.map(c => [c.id, clone(c.defaults)]))
 };
@@ -142,6 +173,10 @@ function deepMerge(base, over){
     if (s.cfg) CATALOG.forEach(c => {
       if (s.cfg[c.id]) state.cfg[c.id] = deepMerge(clone(c.defaults), s.cfg[c.id]);
     });
+    if (s.manualFib && Array.isArray(s.manualFib.levels) &&
+        s.manualFib.levels.every(l => l && Number.isFinite(l.value) && typeof l.enabled === 'boolean') &&
+        new Set(s.manualFib.levels.map(l => l.value)).size === s.manualFib.levels.length)
+      state.manualFib = clone(s.manualFib);
     const fr = state.cfg.fibdiv && state.cfg.fibdiv.role;
     if (fr){
       const ob = (o, n) => { if (typeof fr[o] === 'boolean' && typeof (s.cfg.fibdiv.role || {})[n] !== 'boolean') fr[n] = fr[o]; };
@@ -276,6 +311,12 @@ function xOfTime(t){
   const x1 = ts.timeToCoordinate(cd[lo + 1].time);
   if (x1 == null) return x0;
   return x0 + (t - cd[lo].time) / (cd[lo + 1].time - cd[lo].time) * (x1 - x0);
+}
+
+function rsiTimeCoordinate(tf){
+  const last = candles().slice(-1)[0];
+  return t => !last || t >= last.time + 60 * +state.tf ? null :
+    xOfTime(+tf > +state.tf ? Math.min(t + 60 * (+tf - +state.tf), last.time) : t);
 }
 
 function lastX(W){
@@ -460,10 +501,19 @@ function paint(){
     tfName: tf => TF_NAME[tf || state.tf] || (tf || state.tf)});
   flushLabels(ctx, W, H);
   // тексты рисунков — под свечами, чтобы не перекрывать их; сами фигуры — поверх
-  if (typeof paintDrawingTexts === 'function') paintDrawingTexts(ctx, W, H);
+  if (typeof paintDrawingTexts === 'function') paintDrawingTexts(ctx, W, H, state.manualFib);
   paintCandlesTop(ctx, W, H);        // свечи поверх зон и подписей (индикатор «Свечи»)
-  if (typeof paintDrawings === 'function') paintDrawings(ctx, W, H);   // рисунки пользователя (draw.js) — поверх свечей
+  if (typeof paintDrawings === 'function') paintDrawings(ctx, W, H, state.manualFib);   // рисунки пользователя (draw.js) — поверх свечей
+  if (on('rsi') && cfg('rsi').onChart){
+    const c = cfg('rsi');
+    const tfs = new Set([1, 2, 3].filter(n => c['tf' + n + 'On']).map(n => c['tf' + n]));
+    tfs.forEach(tf => RSI.paintPrice(ctx, c, cur().candles[tf] || [], rsiTimeCoordinate(tf), yOf, W, TF_NAME[tf] || tf, rec));
+  }
   ctx.restore();
+  if (on('rsi')){
+    const c = cfg('rsi'), tf = c.tf === 'chart' ? state.tf : c.tf;
+    RSI.paintPane(el('rsiCanvas'), c, cur().candles[tf] || [], rsiTimeCoordinate(tf), w, W, rec, TF_NAME[tf] || tf);
+  }
 }
 
 const yOf = p => series.priceToCoordinate(p);
@@ -1042,7 +1092,11 @@ function renderLegend(){
   });
 }
 
-function changed(){ save(); if (series) series.applyOptions(candleOpts()); drawLines(); renderLegend(); renderFibTable(); renderSide(); requestPaint(); }
+function changed(){
+  const pane = el('rsiPane'), hidden = !on('rsi');
+  if (pane.hidden !== hidden){ pane.hidden = hidden; fit(); }
+  save(); if (series) series.applyOptions(candleOpts()); drawLines(); renderLegend(); renderFibTable(); renderSide(); requestPaint();
+}
 
 function statusTag(s){
   const cls = s.indexOf('набора') >= 0 ? 'go' : s.indexOf('ждём') >= 0 ? 'wait'
@@ -1179,10 +1233,71 @@ let editing = null, draft = null;
 function openSettings(id){
   editing = id; draft = clone(cfg(id));
   el('setTitle').textContent = CAT[id].name;
+  el('setModal').querySelector('[role=dialog]').setAttribute('aria-label', CAT[id].name);
   renderSettings(); openModal('setModal');
+}
+function setManualFibLevels(levels){ state.manualFib = {levels: clone(levels)}; changed(); }
+let fibTemplate = null;
+function openManualFibSettings(){
+  const target = window.DRAW?.selectedFib?.();
+  editing = 'manualFib'; fibTemplate = null;
+  draft = clone(target?.levels ? {levels: target.levels} : state.manualFib);
+  el('setTitle').textContent = 'Ручная сетка Фибоначчи';
+  el('setModal').querySelector('[role=dialog]').setAttribute('aria-label', 'Ручная сетка Фибоначчи');
+  renderSettings(); openModal('setModal', el('fibNewLevel'));
 }
 function renderSettings(){
   const box = el('setBody'); box.innerHTML = '';
+  if (editing === 'manualFib'){
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = 'Первая точка сетки — уровень 1, вторая — уровень 0. Настройки применяются к выбранной сетке и к новым сеткам.';
+    box.appendChild(hint);
+    if (window.DrawTemplates){
+      const tplBox = document.createElement('div'); tplBox.id = 'fibTemplates'; tplBox.className = 'row';
+      box.appendChild(tplBox);
+      window.DrawTemplates.mountPicker(tplBox, 'fib', {
+        getSnapshot: () => {
+          const s = window.DRAW?.selectedFib?.() || window.DRAW?.style('fib') || {};
+          return {style: {color:s.color, w:s.w, dash:s.dash, alpha:s.alpha, fill:s.fill}, levels: clone(draft.levels)};
+        },
+        onApply: tpl => { fibTemplate = tpl; if (tpl?.levels) draft = {levels: clone(tpl.levels)}; renderSettings(); }
+      });
+    }
+    draft.levels.forEach((level, index) => {
+      const row = document.createElement('div'); row.className = 'row';
+      const label = document.createElement('label');
+      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = level.enabled;
+      check.onchange = () => { level.enabled = check.checked; };
+      label.append(check, document.createTextNode(' ' + level.value));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn';
+      remove.textContent = 'Удалить'; remove.setAttribute('aria-label', 'Удалить уровень ' + level.value);
+      remove.onclick = () => { draft.levels.splice(index, 1); renderSettings(); el('fibNewLevel').focus(); };
+      row.append(label, remove); box.appendChild(row);
+    });
+    const add = document.createElement('div'); add.className = 'row';
+    add.innerHTML = '<label for="fibNewLevel">Новый уровень</label><input id="fibNewLevel" type="text" inputmode="decimal" placeholder="Например, 0.382" aria-describedby="fibError"><button type="button" class="btn" id="fibAddLevel">Добавить</button>';
+    box.appendChild(add);
+    const error = document.createElement('div'); error.id = 'fibError'; error.className = 'warn'; error.setAttribute('role', 'alert'); box.appendChild(error);
+    const input = el('fibNewLevel');
+    const addLevel = () => {
+      const text = input.value.trim().replace(',', '.');
+      const value = Number(text);
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) || !Number.isFinite(value))
+        error.textContent = 'Введите конечное число, например 0.382.';
+      else if (draft.levels.some(l => l.value === value))
+        error.textContent = 'Этот уровень уже добавлен.';
+      else {
+        draft.levels.push({value, enabled:true}); draft.levels.sort((a, b) => a.value - b.value);
+        renderSettings(); el('fibNewLevel').focus(); return;
+      }
+      input.setAttribute('aria-invalid', 'true'); input.focus();
+    };
+    el('fibAddLevel').onclick = addLevel;
+    input.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); addLevel(); } };
+    input.oninput = () => { error.textContent = ''; input.removeAttribute('aria-invalid'); };
+    return;
+  }
   CAT[editing].schema.forEach(f => {
     const row = document.createElement('div');
     if (f.type === 'bool'){
@@ -1209,6 +1324,13 @@ function renderSettings(){
       row.className = 'row';
       row.innerHTML = `<span>${f.label}</span><input type="color" value="${draft[f.key]}">`;
       row.querySelector('input').oninput = e => { draft[f.key] = e.target.value; };
+    } else if (f.type === 'number'){
+      row.className = 'row';
+      row.innerHTML = `<label>${f.label} <input required type="number" min="${f.min}" max="${f.max}" step="1" value="${draft[f.key]}"></label>`;
+      row.querySelector('input').oninput = e => {
+        e.target.setCustomValidity('');
+        if (e.target.validity.valid) draft[f.key] = e.target.valueAsNumber;
+      };
     } else if (f.type === 'mtfema'){
       MTFEMA.renderRows(row, draft);
     } else if (f.type === 'range'){
@@ -1220,9 +1342,29 @@ function renderSettings(){
     box.appendChild(row);
   });
 }
-el('setOk').onclick = () => { state.cfg[editing] = draft; closeModals(); changed(); };
+el('setOk').onclick = () => {
+  if (editing === 'rsi'){
+    const numbers = [...el('setBody').querySelectorAll('input[type=number]')];
+    numbers.forEach(input => input.setCustomValidity(''));
+    if (draft.minDistance > draft.maxDistance)
+      numbers[4].setCustomValidity('Минимальное расстояние не может превышать максимальное.');
+    const invalid = numbers.find(input => !input.checkValidity());
+    if (invalid){ invalid.reportValidity(); return; }
+  }
+  if (editing === 'manualFib'){
+    if (el('fibNewLevel').value.trim()){
+      el('fibError').textContent = 'Добавьте уровень или очистите поле.';
+      el('fibNewLevel').setAttribute('aria-invalid', 'true'); el('fibNewLevel').focus(); return;
+    }
+    if (fibTemplate) window.DRAW?.applyTemplate('fib', fibTemplate);
+    state.manualFib = draft;
+    window.DRAW?.setSelectedFibLevels(draft.levels);
+  } else state.cfg[editing] = draft;
+  closeModals(); changed();
+};
 el('setReset').title = 'сбрасывает поля в окне; применится после Ок';
-el('setReset').onclick = () => { draft = clone(CAT[editing].defaults); renderSettings(); };
+el('setReset').onclick = () => { draft = clone(editing === 'manualFib' ? MANUAL_FIB_DEFAULTS : CAT[editing].defaults); renderSettings(); };
+el('rsiSettings').onclick = () => openSettings('rsi');
 
 function renderTop(){
   const d = cur();
@@ -1320,12 +1462,13 @@ function applySnapshot(snap){
     throw new Error('empty snapshot');
   }
   clearTimeout(viewTimer); saveCurrentView();
-  DATA = snap.symbols; markupRev = snap.markupRev;
+  DATA = snap.symbols; markupRev = snap.markupRev; RSI.invalidate();
   const c = snap.config || {};
   el('cfgVa').textContent = c.va != null ? c.va : '—';
   el('cfgRows').textContent = c.rows != null ? c.rows : '—';
   if (!state.sym || !DATA[state.sym]) state.sym = Object.keys(DATA)[0];
   if (!TFLIST.some(t => t[1] === state.tf)) state.tf = '60';
+  el('rsiPane').hidden = !on('rsi');
   renderTop(); buildSeries(); fit();
 }
 function syncLastColor(){
@@ -1334,7 +1477,7 @@ function syncLastColor(){
   if (series.options().priceLineColor !== col) series.applyOptions({priceLineColor: col});
 }
 function applyTick(tick){
-  let touched = false, reset = false;
+  let touched = false, reset = false, rsiTouched = false, rsiCurrentTouched = false;
   Object.keys(tick.last || {}).forEach(sym => {
     const d = DATA[sym]; if (!d) return;
     Object.keys(tick.last[sym]).forEach(tf => {
@@ -1342,19 +1485,21 @@ function applyTick(tick){
       tick.last[sym][tf].forEach(bar => {
         const i = arr.length - 1;
         const cur = sym === state.sym && tf === state.tf && series;
-        if (i >= 0 && arr[i].time === bar.time){ arr[i] = bar; if (cur){ series.update(bar); touched = true; } }
-        else if (i < 0 || bar.time > arr[i].time){ arr.push(bar); if (cur){ series.update(bar); touched = true; } }
+        if (i >= 0 && arr[i].time === bar.time){ arr[i] = bar; rsiTouched = true; if (sym === state.sym) rsiCurrentTouched = true; if (cur){ series.update(bar); touched = true; } }
+        else if (i < 0 || bar.time > arr[i].time){ arr.push(bar); rsiTouched = true; if (sym === state.sym) rsiCurrentTouched = true; if (cur){ series.update(bar); touched = true; } }
         else if (i >= 1 && arr[i - 1].time === bar.time){
           // сервер сверил прошлую свечу с официальной минуткой биржи
           const o = arr[i - 1];
           if (o.open !== bar.open || o.high !== bar.high || o.low !== bar.low || o.close !== bar.close){
-            arr[i - 1] = bar; if (cur) reset = true;
+            arr[i - 1] = bar; rsiTouched = true; if (sym === state.sym) rsiCurrentTouched = true; if (cur) reset = true;
           }
         }
       });
     });
   });
   if (reset && series){ series.setData(candles()); touched = true; }
+  if (rsiTouched) RSI.invalidate();
+  if (rsiCurrentTouched && on('rsi')) requestPaint();
   if (touched){ syncLastColor(); renderOhlc(null); requestPaint(); }
   if (tick.live) LIVE.status = tick.live;
   lastDataTs = tick.ts || lastDataTs;

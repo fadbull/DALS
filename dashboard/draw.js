@@ -9,7 +9,7 @@
   // ---------- Константы ----------
   const STORAGE_KEY = 'dalchart.draw.v1';
   const STYLE_KEY = 'dalchart.drawstyle.v1';
-  const TOOLS = ['cursor', 'line', 'ray', 'hline', 'brush', 'marker', 'arrow', 'rect', 'path', 'text'];
+  const TOOLS = ['cursor', 'line', 'ray', 'hline', 'fib', 'brush', 'marker', 'arrow', 'rect', 'path', 'text'];
   const DEFAULT_COLOR = '#2962ff';
   const BRUSH_W = 2;
   const MARKER_W = 14;
@@ -41,6 +41,7 @@
     rect:   { color: DEFAULT_COLOR, w: RECT_W,   dash: 'solid', alpha: 1,   fill: RECT_FILL },
     path:   { color: DEFAULT_COLOR, w: PATH_W,   dash: 'solid', alpha: 1,   fill: 0 },
     line:   { color: DEFAULT_COLOR, w: LINE_W,   dash: 'solid', alpha: 1,   fill: 0 },
+    fib:    { color: DEFAULT_COLOR, w: LINE_W,   dash: 'solid', alpha: 1,   fill: 0 },
     ray:    { color: DEFAULT_COLOR, w: LINE_W,   dash: 'solid', alpha: 1,   fill: 0 },
     hline:  { color: DEFAULT_COLOR, w: LINE_W,   dash: 'solid', alpha: 1,   fill: 0 },
     text:   { color: DEFAULT_COLOR, w: TEXT_SIZE, dash: 'solid', alpha: 1,   fill: 0 }
@@ -316,14 +317,23 @@
     }
 
     const kind = shape.kind;
+    if (kind === 'fib') {
+      const a = coords[0], b = coords[1];
+      if ([a, b].some(pt => Math.hypot(mx - pt.x, my - pt.y) <= tol)) return { type: 'body' };
+      if (mx < Math.min(a.x, b.x) - tol || mx > Math.max(a.x, b.x) + tol) return null;
+      for (const level of shape.levels || state.manualFib.levels) {
+        if (!level.enabled) continue;
+        const price = shape.pts[1].p + (shape.pts[0].p - shape.pts[1].p) * level.value;
+        const y = pToY(price);
+        if (y != null && Math.abs(my - y) <= tol) return { type: 'body' };
+      }
+      return null;
+    }
     if (kind === 'rect') {
       const a = coords[0], b = coords[1];
       const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
       const ww = Math.abs(b.x - a.x), hh = Math.abs(b.y - a.y);
-      const inside = pointInRect(mx, my, x, y, ww, hh);
-      const onBorder = Math.abs(mx - x) <= tol || Math.abs(mx - (x + ww)) <= tol ||
-                       Math.abs(my - y) <= tol || Math.abs(my - (y + hh)) <= tol;
-      if (inside || onBorder) return { type: 'body' };
+      if (pointInRect(mx, my, x - tol, y - tol, ww + 2 * tol, hh + 2 * tol)) return { type: 'body' };
       return null;
     }
 
@@ -362,7 +372,7 @@
   function getHandles(shape, coords) {
     const kind = shape.kind;
     const handles = [];
-    if (kind === 'arrow' || kind === 'line' || kind === 'ray') {
+    if (kind === 'arrow' || kind === 'line' || kind === 'ray' || kind === 'fib') {
       handles.push({ x: coords[0].x, y: coords[0].y, idx: 0, t: coords[0].t, p: coords[0].p });
       handles.push({ x: coords[1].x, y: coords[1].y, idx: 1, t: coords[1].t, p: coords[1].p });
     } else if (kind === 'path') {
@@ -420,7 +430,7 @@
 
   // Текстовые части фигуры (цена hline, надпись text, подпись) — отдельный проход,
   // чтобы app.js мог рисовать их ПОД свечами: phase 'texts' — только они, 'shapes' — всё остальное.
-  function drawTextParts(ctx, shape, coords, W) {
+  function drawTextParts(ctx, shape, coords, W, fib) {
     const { kind, color, alpha } = shape;
     if (kind === 'hline') {
       const s = getSeries();
@@ -442,6 +452,20 @@
         ctx.fillText(fmt, rx + pad, y + fs / 2 - 1);
         ctx.restore();
       }
+    } else if (kind === 'fib') {
+      ctx.save();
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textBaseline = 'bottom'; ctx.textAlign = 'left'; ctx.fillStyle = color;
+      ctx.globalAlpha = alpha != null ? alpha : 1;
+      for (const level of shape.levels || fib.levels) {
+        if (!level.enabled) continue;
+        const price = shape.pts[1].p + (shape.pts[0].p - shape.pts[1].p) * level.value;
+        const y = pToY(price);
+        if (y == null || !Number.isFinite(y)) continue;
+        const formatter = getSeries().priceFormatter();
+        ctx.fillText(`${level.value} (${formatter.format(price)})`, Math.min(coords[0].x, coords[1].x) + 3, y - 2);
+      }
+      ctx.restore();
     } else if (kind === 'text') {
       const box = textBox(shape);
       if (!box) return;
@@ -461,12 +485,12 @@
     drawLabel(ctx, shape, coords, W);
   }
 
-  function drawShape(ctx, shape, W, H, isSelected, phase) {
+  function drawShape(ctx, shape, W, H, isSelected, phase, fib) {
     const { kind, pts, color, w, dash, alpha, fill } = shape;
     if (!pts || pts.length === 0) return;
     const coords = getShapeCoords(shape);
     if (!coords) return;
-    if (phase === 'texts') { drawTextParts(ctx, shape, coords, W); return; }
+    if (phase === 'texts') { drawTextParts(ctx, shape, coords, W, fib); return; }
 
     ctx.save();
     ctx.strokeStyle = color;
@@ -517,6 +541,15 @@
       ctx.moveTo(coords[0].x, coords[0].y);
       for (let i = 1; i < coords.length; i++) ctx.lineTo(coords[i].x, coords[i].y);
       ctx.stroke();
+    } else if (kind === 'fib') {
+      for (const level of shape.levels || fib.levels) {
+        if (!level.enabled) continue;
+        const price = pts[1].p + (pts[0].p - pts[1].p) * level.value;
+        const y = pToY(price);
+        if (y == null || !Number.isFinite(y)) continue;
+        ctx.beginPath(); ctx.moveTo(coords[0].x, y); ctx.lineTo(coords[1].x, y); ctx.stroke();
+        if (phase === 'shapes') window.rec?.('manualFib', {id:shape.id, level:level.value, price, y});
+      }
     } else if (kind === 'line') {
       const a = coords[0], b = coords[1];
       ctx.beginPath();
@@ -538,7 +571,7 @@
       ctx.stroke();
     }
     ctx.restore();
-    if (phase !== 'shapes') drawTextParts(ctx, shape, coords, W);
+    if (phase !== 'shapes') drawTextParts(ctx, shape, coords, W, fib);
 
     // ручки выделенной фигуры
     if (isSelected) {
@@ -607,6 +640,7 @@
     switch (shape.kind) {
       case 'line':
       case 'arrow':
+      case 'fib':
       case 'ray': {
         const a = coords[0], b = coords[1];
         lx = (a.x + b.x) / 2;
@@ -713,22 +747,22 @@
   }
 
   // ---------- Отрисовка всего слоя ----------
-  window.paintDrawingTexts = function paintDrawingTexts(ctx, W, H) {
+  window.paintDrawingTexts = function paintDrawingTexts(ctx, W, H, fib) {
     if (!getSym()) return;
-    for (const sh of shapes()) drawShape(ctx, sh, W, H, false, 'texts');
+    for (const sh of shapes()) drawShape(ctx, sh, W, H, false, 'texts', fib);
   };
 
-  window.paintDrawings = function paintDrawings(ctx, W, H) {
+  window.paintDrawings = function paintDrawings(ctx, W, H, fib) {
     const sym = getSym();
     if (!sym) return;
     const arr = shapes();
     for (const sh of arr) {
       const sel = sh.id === ds.selectedId;
-      drawShape(ctx, sh, W, H, sel, 'shapes');
+      drawShape(ctx, sh, W, H, sel, 'shapes', fib);
       window.rec?.('draw', { kind: sh.kind, id: sh.id, sel, label: sh.label || '' });
     }
     if (ds.draft) {
-      drawShape(ctx, ds.draft, W, H, false);
+      drawShape(ctx, ds.draft, W, H, false, undefined, fib);
       window.rec?.('draw', { kind: ds.draft.kind, draft: true });
     }
     // резиновая линия для path
@@ -774,6 +808,8 @@
       { id: 'line', title: 'Линия тренда', svg: '<path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/>' },
       { id: 'ray', title: 'Луч', svg: '<circle cx="5" cy="18" r="1.6"/><path d="M5 18L21 4"/>' },
       { id: 'hline', title: 'Горизонтальная линия', svg: '<path d="M3 12h18"/><circle cx="12" cy="12" r="1.6"/>' },
+      { id: 'fib', title: 'Ручная сетка Фибоначчи', svg: '<path d="M3 5h18M3 10h18M3 15h18M3 20h18"/><path d="M5 5v15"/>' },
+      { act: 'fibSettings', title: 'Настройки ручной сетки Фибоначчи', svg: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>' },
       { id: 'brush', title: 'Кисть', svg: '<path d="M20 4L9.5 14.5"/><path d="M9 15c-2.5 0-4 1.5-4 3.5S3.5 21 3 21c4 0 7-1.5 7-4.5"/>' },
       { id: 'marker', title: 'Маркер', svg: '<path d="M15 4l5 5-8 8H7v-5z"/><path d="M4 21h9"/>' },
       { id: 'arrow', title: 'Стрелка', svg: '<path d="M3 18l12-12"/><path d="M15 3l6 6-6 6"/>' },
@@ -795,7 +831,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tb';
-      btn.title = def.title;
+      btn.title = def.id === 'cursor' ? 'Курсор: повторный клик переключает наложенные рисунки' : def.title;
       btn.setAttribute('aria-label', def.title);
       btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${def.svg}</svg>`;
       if (def.id) {
@@ -809,6 +845,7 @@
         btn.addEventListener('click', () => {
           if (def.act === 'undo') undo();
           else if (def.act === 'clear') clearAllWithConfirm();
+          else if (def.act === 'fibSettings') openManualFibSettings();
         });
       }
       bar.appendChild(btn);
@@ -849,6 +886,7 @@
       window.requestPaint?.();
     }
     ds.tool = name;
+    if (name !== 'cursor') showToolTemplates(name); else if (!ds.selectedId) hideProps();
     updateToolbar();
     updateCursor();
   }
@@ -921,6 +959,54 @@
     ds.propsEl = div;
   }
 
+  function styleSnapshot(src) {
+    return { color: src.color, w: src.w, dash: src.dash, alpha: src.alpha != null ? src.alpha : 1, fill: src.fill != null ? src.fill : 0 };
+  }
+
+  // Шаблон копируется в владельцев «вида для новых фигур» (stylesByKind, state.manualFib) и в выбранную фигуру
+  function applyTemplate(kind, tpl, shape) {
+    if (!tpl) return;
+    ds.stylesByKind[kind] = { ...DEFAULT_STYLES[kind], ...tpl.style };
+    saveStyles();
+    if (tpl.levels) window.setManualFibLevels?.(tpl.levels);
+    if (shape && shape.kind === kind) {
+      pushHistory();
+      Object.assign(shape, tpl.style);
+      if (tpl.levels) shape.levels = JSON.parse(JSON.stringify(tpl.levels));
+      saveShapes();
+      showProps(shape);
+    }
+    window.requestPaint?.();
+  }
+
+  function mountTemplatePicker(container, kind, shape) {
+    window.DrawTemplates.mountPicker(container, kind, {
+      getSnapshot: () => ({
+        style: styleSnapshot(shape || ds.stylesByKind[kind] || DEFAULT_STYLES[kind]),
+        levels: kind === 'fib' ? JSON.parse(JSON.stringify(shape?.levels || state.manualFib.levels)) : undefined
+      }),
+      onApply: tpl => applyTemplate(kind, tpl, shape)
+    });
+  }
+
+  // Панель выбора шаблона при активном инструменте рисования, до создания фигуры
+  function showToolTemplates(kind) {
+    if (!window.DrawTemplates) return;
+    applyTemplate(kind, window.DrawTemplates.active(kind), null);
+    if (!ds.propsEl) createPropsPanel();
+    const el = ds.propsEl;
+    if (!el) return;
+    el.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'prop-group';
+    box.dataset.tplBox = kind;
+    el.appendChild(box);
+    mountTemplatePicker(box, kind, null);
+    el.style.display = 'flex';
+    el.style.left = '8px';
+    el.style.top = '8px';
+  }
+
   function showProps(shape) {
     if (!ds.propsEl) createPropsPanel();
     const el = ds.propsEl;
@@ -983,6 +1069,14 @@
     const labelHtml = isText ? '' : `<div class="prop-group" style="flex-basis:100%"><input id="propLabel" type="text" placeholder="Подпись" style="width:100%;font-size:11px;padding:2px 4px;border:1px solid var(--line,#ccc);border-radius:3px"></div>`;
     const copyHtml = `<div class="prop-group"><button class="icon-btn" id="propCopy" title="Копия (Ctrl+C, Ctrl+V)" aria-label="Копия"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>`;
     el.innerHTML = colorHtml + widthHtml + dashHtml + fillHtml + textHtml + labelHtml + alphaHtml + copyHtml + delHtml;
+    if (window.DrawTemplates) {
+      const tplBox = document.createElement('div');
+      tplBox.className = 'prop-group';
+      tplBox.style.flexBasis = '100%';
+      tplBox.dataset.tplBox = shape.kind;
+      el.appendChild(tplBox);
+      mountTemplatePicker(tplBox, shape.kind, shape);
+    }
     el.style.display = 'flex';
 
     // Палитра
@@ -1194,10 +1288,14 @@
     window.requestPaint?.();
   }
 
+  function isControlTarget(target) {
+    return target.closest?.('#drawProps, button, input, select, textarea, a, [role="button"]');
+  }
+
   // ---------- События мыши ----------
   function onMouseDown(e) {
     if (e.button !== 0) return;
-    if (e.target.closest?.('#drawProps')) return;
+    if (isControlTarget(e.target)) return;
     const wrap = getWrap();
     if (!wrap) return;
     const rect = wrap.getBoundingClientRect();
@@ -1228,7 +1326,7 @@
           fill: style.fill,
           id: uid()
         };
-      } else if (ds.tool === 'arrow' || ds.tool === 'rect' || ds.tool === 'line' || ds.tool === 'ray') {
+      } else if (ds.tool === 'arrow' || ds.tool === 'rect' || ds.tool === 'line' || ds.tool === 'ray' || ds.tool === 'fib') {
         ds.draft = {
           kind: ds.tool,
           pts: [{ t, p }, { t, p }],
@@ -1239,6 +1337,7 @@
           fill: style.fill,
           id: uid()
         };
+        if (ds.tool === 'fib') ds.draft.levels = JSON.parse(JSON.stringify(state.manualFib.levels));
       } else if (ds.tool === 'path') {
         if (!ds.pathPts) ds.pathPts = [];
         ds.pathPts.push({ t, p });
@@ -1283,11 +1382,14 @@
 
     // Режим курсора: попадание в фигуру
     const arr = shapes();
-    let hitShape = null, hitInfo = null;
+    const hits = [];
     for (let i = arr.length - 1; i >= 0; i--) {
       const info = hitTestShape(arr[i], x, y);
-      if (info) { hitShape = arr[i]; hitInfo = info; break; }
+      if (info) hits.push({ shape: arr[i], info });
     }
+    const selectedHit = hits.find(hit => hit.shape.id === ds.selectedId);
+    const hit = selectedHit || hits[0];
+    const hitShape = hit?.shape, hitInfo = hit?.info;
 
     if (hitShape) {
       e.preventDefault();
@@ -1329,6 +1431,7 @@
         };
         selectShape(hitShape.id);
       }
+      if (selectedHit && hits.length > 1) ds.drag.cycleIds = hits.map(hit => hit.shape.id);
       updateCursor();
     } else {
       // мимо — снять выделение, НЕ гасить событие (пусть уйдёт в график)
@@ -1372,7 +1475,7 @@
             ds.draft.pts.push({ t, p });
           }
         }
-      } else if (ds.tool === 'arrow' || ds.tool === 'rect' || ds.tool === 'line' || ds.tool === 'ray') {
+      } else if (ds.tool === 'arrow' || ds.tool === 'rect' || ds.tool === 'line' || ds.tool === 'ray' || ds.tool === 'fib') {
         ds.draft.pts[1] = { t, p };
       }
       window.requestPaint?.();
@@ -1410,7 +1513,7 @@
         const idx = ds.drag.handleIdx;
         const kind = shape.kind;
         const orig = ds.drag.origPts;
-        if (kind === 'arrow' || kind === 'line' || kind === 'ray' || kind === 'path') {
+        if (kind === 'arrow' || kind === 'line' || kind === 'ray' || kind === 'path' || kind === 'fib') {
           const nx = orig[idx].x + dx;
           const ny = orig[idx].y + dy;
           shape.pts[idx] = { t: xToT(nx), p: yToP(ny) };
@@ -1446,9 +1549,8 @@
     for (let i = arr.length - 1; i >= 0; i--) {
       const info = hitTestShape(arr[i], x, y);
       if (info) {
-        if (info.type === 'handle') hoverHandle = true;
-        else hoverBody = true;
-        break;
+        if (info.type === 'handle') { hoverHandle = true; break; }
+        hoverBody = true;
       }
     }
     wrap.style.cursor = hoverHandle ? 'pointer' : (hoverBody ? 'move' : '');
@@ -1457,6 +1559,7 @@
   function onMouseUp(e) {
     if (e.button !== 0) return;
     if (ds.tool !== 'cursor') {
+      if (isControlTarget(e.target) && !ds.draft) return;
       const wrap = getWrap();
       if (!wrap) return;
       const rect = wrap.getBoundingClientRect();
@@ -1476,7 +1579,7 @@
           ds.draft = null;
         }
         setTool('cursor');
-      } else if (ds.tool === 'arrow' || ds.tool === 'rect' || ds.tool === 'line' || ds.tool === 'ray') {
+      } else if (ds.tool === 'arrow' || ds.tool === 'rect' || ds.tool === 'line' || ds.tool === 'ray' || ds.tool === 'fib') {
         if (ds.draft) {
           const a = ds.draft.pts[0], b = ds.draft.pts[1];
           const xa = tToX(a.t), ya = pToY(a.p);
@@ -1498,7 +1601,12 @@
 
     // Курсор: конец перетаскивания
     if (ds.drag) {
-      if (!ds.drag.moved) { ds.histBySym[getSym()]?.pop(); updateUndoButton(); }
+      if (!ds.drag.moved) {
+        ds.histBySym[getSym()]?.pop();
+        updateUndoButton();
+        const ids = ds.drag.cycleIds;
+        if (ids) selectShape(ids[(ids.indexOf(ds.drag.shape.id) + 1) % ids.length]);
+      }
       ds.drag = null;
       updateCursor();
       window.requestPaint?.();
@@ -1569,7 +1677,8 @@
   }
 
   function onDblClick(e) {
-    if (ds.tool === 'path' && !e.target.closest?.('#drawProps')) {
+    if (isControlTarget(e.target)) return;
+    if (ds.tool === 'path') {
       const wrap = getWrap();
       if (!wrap) return;
       const rect = wrap.getBoundingClientRect();
@@ -1621,7 +1730,19 @@
     get selected() { return ds.selectedId; },
     select(id) { selectShape(id); },
     undo() { undo(); },
-    style(kind) { return ds.stylesByKind[kind] || DEFAULT_STYLES[kind]; }
+    style(kind) { return ds.stylesByKind[kind] || DEFAULT_STYLES[kind]; },
+    selectedFib() { return shapes().find(s => s.id === ds.selectedId && s.kind === 'fib') || null; },
+    applyTemplate(kind, tpl) {
+      applyTemplate(kind, tpl, shapes().find(s => s.id === ds.selectedId));
+    },
+    setSelectedFibLevels(levels) {
+      const sh = this.selectedFib();
+      if (!sh) return;
+      pushHistory();
+      sh.levels = JSON.parse(JSON.stringify(levels));
+      saveShapes();
+      window.requestPaint?.();
+    }
   };
 
   // ---------- Инициализация ----------
@@ -1644,8 +1765,8 @@
       }
     };
     const origTexts = window.paintDrawingTexts;
-    window.paintDrawingTexts = function (ctx, W, H) { syncSym(); return origTexts(ctx, W, H); };
-    window.paintDrawings = function (ctx, W, H) { syncSym(); return origPaintDrawings(ctx, W, H); };
+    window.paintDrawingTexts = function (ctx, W, H, fib) { syncSym(); return origTexts(ctx, W, H, fib); };
+    window.paintDrawings = function (ctx, W, H, fib) { syncSym(); return origPaintDrawings(ctx, W, H, fib); };
   }
 
   if (document.readyState === 'loading') {

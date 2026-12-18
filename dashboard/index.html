@@ -32,9 +32,14 @@
   #drawBar .tb{width:32px;height:32px;justify-content:center;padding:0}
   #drawBar .tb.on{background:var(--hover)}
   #drawBar .hsep{width:22px;height:1px;background:var(--line);margin:4px 0}
-  #chartWrap{flex:1;min-width:0;position:relative}
+  #chartStack{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+  #chartWrap{flex:1;min-width:0;min-height:0;position:relative}
   #chart{position:absolute;inset:0}
   #ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  #rsiPane{height:170px;flex:none;position:relative;border-top:1px solid var(--line);background:#fff}
+  #rsiPane[hidden]{display:none}
+  #rsiCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #rsiHeader{position:absolute;top:3px;left:8px;display:flex;align-items:center;gap:4px}
 
   #legend{position:absolute;left:8px;top:6px;z-index:7;pointer-events:none;max-width:70%}
   #ohlc{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -133,7 +138,7 @@
 
 <div id="work">
   <div id="drawBar" role="toolbar" aria-label="Рисование" aria-orientation="vertical"></div>
-  <div id="chartWrap">
+  <div id="chartStack"><div id="chartWrap">
     <div id="chart"></div>
     <canvas id="ov"></canvas>
     <div id="legend">
@@ -145,6 +150,11 @@
       <button id="upBtn" title="Сдвиг вверх" aria-label="Сдвиг вверх">↑</button>
       <button id="downBtn" title="Сдвиг вниз" aria-label="Сдвиг вниз">↓</button>
       <button id="autoBtn" class="on" title="Авто-масштаб по цене" aria-label="Авто-масштаб по цене">A</button>
+    </div>
+  </div>
+    <div id="rsiPane" hidden>
+      <canvas id="rsiCanvas"></canvas>
+      <div id="rsiHeader">RSI <button class="ib" id="rsiSettings" title="Настройки RSI" aria-label="Настройки RSI">⚙</button></div>
     </div>
   </div>
   <div id="side">
@@ -179,6 +189,8 @@
 
 <script src="lightweight-charts.js"></script>
 <script src="mtf_ema.js"></script>
+<script src="rsi.js"></script>
+<script src="draw_templates.js"></script>
 <script src="app.js"></script>
 <script src="draw.js"></script>
 </body>
