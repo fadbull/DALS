@@ -255,6 +255,7 @@ window.createDrawEvents = function ({
           const ny = orig[idx].y + dy;
           let price = yToP(ny);
           const entry = orig[0].p;
+          if (idx === 0 && (price <= Math.min(orig[1].p, orig[2].p) || price >= Math.max(orig[1].p, orig[2].p))) price = shape.pts[0].p;
           if (idx === 1) price = shape.side === 'short' ? Math.min(price, entry) : Math.max(price, entry);
           if (idx === 2) price = shape.side === 'short' ? Math.max(price, entry) : Math.min(price, entry);
           shape.pts[idx] = { t: xToT(nx), p: price };

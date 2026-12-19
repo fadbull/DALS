@@ -132,6 +132,18 @@ def drawing_position_handles_preserve_side(ui):
             pg.click(f"#drawBar button[data-tool={side}]")
             draw_drag(pg, x, y, x + 120, y + direction * 70)
             entry_x, entry_y = position_point(ui, 0, 0)
+            before = ui.js("DRAW.shapes()[0].pts")
+            draw_drag(pg, entry_x, entry_y, entry_x, entry_y + direction * 20)
+            after = ui.js("DRAW.shapes()[0].pts")
+            assert after[0]["p"] != before[0]["p"] and after[1:] == before[1:], (before, after)
+            ui.js("DRAW.undo(); DRAW.select(DRAW.shapes()[0].id)")
+            ui.frame()
+            for offset in (140, -140):
+                draw_drag(pg, entry_x, entry_y, entry_x, entry_y + direction * offset)
+                pts = ui.js("DRAW.shapes()[0].pts.map(p => p.p)")
+                assert (pts[1] > pts[0] > pts[2] if side == "long" else pts[1] < pts[0] < pts[2]), pts
+                ui.js("DRAW.undo(); DRAW.select(DRAW.shapes()[0].id)")
+                ui.frame()
             target_x, target_y = position_point(ui, 0, 1)
             draw_drag(pg, target_x, target_y, target_x, entry_y - direction * 35)
             pts = ui.js("DRAW.shapes()[0].pts.map(p => p.p)")
