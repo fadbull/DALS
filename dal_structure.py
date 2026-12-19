@@ -277,20 +277,24 @@ def pivots_33(c, n_counter: int = 3, lesson3: bool = False):
     return hs, ls, known
 
 
-def pivot_known(c, k):
+def _pivots_with_known(c, k):
     if k == RULE33:
-        _, _, known = pivots_33(c, lesson3=True)
-        return known
-    else:
-        hs, ls = pivots(c, k)
-        all_pivots = sorted(hs + ls)
-        return {i: i + k for i in all_pivots}
+        return pivots_33(c, lesson3=True)
+    hs, ls = pivots(c, k)
+    return hs, ls, {i: i + k for i in sorted(hs + ls)}
+
+
+def pivot_known(c, k):
+    return _pivots_with_known(c, k)[2]
 
 
 def zigzag(c: np.ndarray, k: int, upto: int | None = None) -> list[dict]:
     """Чередующиеся свинги с метками HH/LH/HL/LL. upto — последний известный бар."""
-    hs, ls = pivots(c, k)
-    known = pivot_known(c, k)                    # бар, на котором вершина стала известна
+    hs, ls, known = _pivots_with_known(c, k)
+    return _zigzag_with_pivots(c, hs, ls, known, upto)
+
+
+def _zigzag_with_pivots(c, hs, ls, known, upto):
     n = len(c) if upto is None else upto + 1
     pts = [(i, "H") for i in hs if known[i] < n] + [(i, "L") for i in ls if known[i] < n]
     pts.sort(key=lambda x: (x[0], 0 if x[1] == "L" else 1))
@@ -315,8 +319,12 @@ def zigzag(c: np.ndarray, k: int, upto: int | None = None) -> list[dict]:
 
 def analyze(c: np.ndarray, k: int = 5) -> dict:
     """Пробег по барам: тренд, BOS/Confirm, события сломов, SMS."""
+    hs, ls, known = _pivots_with_known(c, k)
+    return _analyze_with_pivots(c, k, hs, ls, known)
+
+
+def _analyze_with_pivots(c, k, hs, ls, known) -> dict:
     n = len(c)
-    hs, ls = pivots(c, k)
     hset, lset = set(hs), set(ls)
     h, l, cl = c[:, 2], c[:, 3], c[:, 4]
 
@@ -330,7 +338,6 @@ def analyze(c: np.ndarray, k: int = 5) -> dict:
     def lvl(i, p):
         return {"i": int(i), "p": float(p)}
 
-    known = pivot_known(c, k)
     by_t: dict[int, list[int]] = {}
     for i, tk in known.items():
         by_t.setdefault(tk, []).append(i)
@@ -628,8 +635,9 @@ def build_structure(c: np.ndarray, k: int = 5, k_int: int = 2, keep: int = 80,
         return {}
     c = c[:-1] if len(c) > 2 * w + 5 else c        # только закрытые свечи
     T = lambda i: int(c[int(i), 0]) // 1000       # noqa: E731
-    zz = zigzag(c, k)
-    an = analyze(c, k)
+    hs, ls, known = _pivots_with_known(c, k)
+    zz = _zigzag_with_pivots(c, hs, ls, known, None)
+    an = _analyze_with_pivots(c, k, hs, ls, known)
     trend = an["trend"]
     ext = None
     if trend and an["bos"]:

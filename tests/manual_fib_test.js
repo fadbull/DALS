@@ -18,7 +18,9 @@ const sandbox = {
   }
 };
 sandbox.window = sandbox;
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../dashboard/draw.js'), 'utf8'), sandbox);
+for (const file of ['draw_geometry.js', 'draw_render.js', 'draw_props.js', 'draw_props_position.js', 'draw_events.js', 'draw_toolbar.js', 'draw.js']) {
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../dashboard', file), 'utf8'), sandbox);
+}
 
 const style = {color: '#2962ff', w: 1, dash: 'solid', alpha: 1, fill: 0};
 const shape = (kind, id, first, second) => ({

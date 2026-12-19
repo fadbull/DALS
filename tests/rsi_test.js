@@ -29,10 +29,21 @@ assert.ok(detect([50, 80, 50, 55, 75, 52, 50, 50], 110, 120, 'high')
   .some(d => d.type === 'bear'));
 assert.ok(detect([50, 75, 50, 55, 80, 52, 50, 50], 120, 110, 'high')
   .some(d => d.type === 'hiddenBear'));
-assert.equal(detect([50, 20, 50, 45, 25, 48], 90, 80, 'low').length, 0,
+assert.equal(RSI.divergences(
+  [50, 20, 50, 45, 25, 48].map((value, time) => ({time, low:100, high:100})),
+  [50, 20, 50, 45, 25, 48], {...cfg, lastCandleClosed:false}).length, 0,
   'the unfinished candle must not confirm a pivot');
 assert.equal(RSI.divergences(
   [{low:100}, {low:90}, {low:100}, {low:100}, {low:80}, {low:100}, {low:100}],
   [50, 20, 50, 45, 25, 48, 50], {...cfg, minDistance:4}).length, 0);
+
+const latestPivotValues = [50, 40, 30, 20, 30, 40, 50, 40, 25, 35, 45];
+const latestPivotCandles = latestPivotValues.map((value, time) => ({time, low:100, high:100}));
+latestPivotCandles[3].low = 10;
+latestPivotCandles[8].low = 5;
+const latestPivotDivergences = RSI.divergences(latestPivotCandles, latestPivotValues,
+  {left:2, right:2, minDistance:1, maxDistance:50, lastCandleClosed:true});
+assert.ok(latestPivotDivergences.some(d => d.type === 'bull' && d.from === 3 && d.to === 8),
+  JSON.stringify(latestPivotDivergences));
 
 console.log('RSI calculation and divergence tests passed');

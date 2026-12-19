@@ -36,7 +36,8 @@
 
   RSI.divergences = function (candles, values, config) {
     const found = [], previous = {low: null, high: null};
-    for (let i = config.left; i < candles.length - config.right - 1; i++) {
+    const lastClosed = config.lastCandleClosed === true ? candles.length - 1 : candles.length - 2;
+    for (let i = config.left; i + config.right <= lastClosed; i++) {
       const value = values[i];
       if (value == null) continue;
       for (const kind of ['low', 'high']) {
@@ -69,7 +70,8 @@
   };
 
   RSI.calculate = function (candles, config) {
-    const key = [config.period, config.source, config.left, config.right, config.minDistance, config.maxDistance].join('|');
+    const key = [config.period, config.source, config.left, config.right, config.minDistance,
+      config.maxDistance, config.lastCandleClosed === true].join('|');
     let entry = cache.get(candles);
     if (!entry || entry.key !== key) {
       const values = RSI.values(candles, config.period, config.source);

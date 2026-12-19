@@ -168,12 +168,17 @@ class MinuteBook:
     """
     Минутки по символам: массив (ts,o,h,l,c,v), последняя строка — текущая
     минута. Все изменения — под общим замком сервера.
+    on_closed_update(symbol) вызывается вне замка при закрытии или изменении истории.
     """
 
-    def __init__(self, bars: dict, lock: threading.Lock):
+    def __init__(self, bars: dict, lock: threading.Lock, on_closed_update=None):
         self.bars = bars            # ссылка на BARS сервера
         self.lock = lock
+        self.on_closed_update = on_closed_update
+        self.closed_watermark: dict[str, int] = {}
+        self.closed_versions: dict[str, int] = {}
         self.dirty: set[str] = set()
+        self.corrected_from: dict[str, int] = {}
         self.last_trade_ts: dict[str, int] = {}
         self.healed: set[str] = set()   # символы, где сверка докачала старую дыру
 
@@ -200,27 +205,58 @@ class MinuteBook:
             self.last_trade_ts[sym] = max(self.last_trade_ts.get(sym, 0), ts_ms)
             self.dirty.add(sym)
 
-    def confirm(self, sym: str, rows: np.ndarray):
-        """Официальные минутки (REST или kline confirm) поверх собранных из сделок."""
+    def confirm(self, sym: str, rows: np.ndarray, *, ws_closed: bool = False):
+        """REST-минутки поверх сделок; ws_closed=True удостоверяет закрытие всех rows."""
         if rows is None or not len(rows):
             return
+        notify = False
         with self.lock:
             k = self.bars.get(sym)
             if k is None:
                 return
+            boundary = int(time.time() * 1000) // 60_000 * 60_000
+            closed_rows = rows if ws_closed else rows[rows[:, 0] < boundary]
+            in_range = (k[(k[:, 0] >= rows[0, 0]) & (k[:, 0] <= rows[-1, 0])]
+                        if len(k) else np.empty((0, rows.shape[1])))
+            closed_old = in_range[(in_range[:, 0] < boundary) |
+                                  (ws_closed & np.isin(in_range[:, 0], rows[:, 0]))]
+            changed = not np.array_equal(closed_old, closed_rows)
+            if changed:
+                common = min(len(closed_old), len(closed_rows))
+                differences = np.flatnonzero(
+                    np.any(closed_old[:common] != closed_rows[:common], axis=1))
+                if len(differences):
+                    i = differences[0]
+                    first_changed = int(min(closed_old[i, 0], closed_rows[i, 0]))
+                elif len(closed_old) > common:
+                    first_changed = int(closed_old[common, 0])
+                else:
+                    first_changed = int(closed_rows[common, 0])
+                self.corrected_from[sym] = min(self.corrected_from.get(sym, first_changed), first_changed)
+            if len(closed_rows):
+                latest = int(np.max(closed_rows[:, 0]))
+                watermark = self.closed_watermark.get(sym)
+                notify = changed or watermark is None or latest > watermark
+                self.closed_watermark[sym] = latest if watermark is None else max(watermark, latest)
+            else:
+                notify = changed
             if not len(k):
                 self.bars[sym] = rows.copy()
                 self.dirty.add(sym)
-                return
-            # строки раньше хвоста — докачана дыра: свечи графика надо пересобрать целиком
-            if rows[0, 0] < k[-1, 0] - 5 * 60_000:
+            else:
+                first = rows[0, 0]
+                keep = k[k[:, 0] < first]
+                tail = k[k[:, 0] > rows[-1, 0]]        # минуты новее подтверждённых — оставить
+                merged = np.vstack([keep, rows, tail]) if len(tail) else np.vstack([keep, rows])
+                self.bars[sym] = merged
+                self.dirty.add(sym)
+            k = self.bars[sym]
+            if len(k) > 2 and sym in self.corrected_from and self.corrected_from[sym] < k[-2, 0]:
                 self.healed.add(sym)
-            first = rows[0, 0]
-            keep = k[k[:, 0] < first]
-            tail = k[k[:, 0] > rows[-1, 0]]            # минуты новее подтверждённых — оставить
-            merged = np.vstack([keep, rows, tail]) if len(tail) else np.vstack([keep, rows])
-            self.bars[sym] = merged
-            self.dirty.add(sym)
+            if notify:
+                self.closed_versions[sym] = self.closed_versions.get(sym, 0) + 1
+        if notify and self.on_closed_update is not None:
+            self.on_closed_update(sym)
 
 
 def last_tf_bar(k: np.ndarray, minutes: int) -> dict | None:
@@ -372,7 +408,7 @@ class LiveFeed:
             rows = [[int(x["start"]), float(x["open"]), float(x["high"]), float(x["low"]),
                      float(x["close"]), float(x["volume"])] for x in d.get("data", []) if x.get("confirm")]
             if rows:
-                self.book.confirm(sym, np.array(rows, float))
+                self.book.confirm(sym, np.array(rows, float), ws_closed=True)
 
     # ── быстрый REST ──
     def rest_step(self):

@@ -180,9 +180,9 @@
     "semantic_hash": "932a8b5a67f5ff148b780f1d901c02a3"
   },
   "tests/ui_test.py": {
-    "mtime": 1797582867.3439362,
-    "seen": 1797582873.6776938,
-    "ast_hash": "f1f7c0413cfa48096e2353eccf3d2ffd",
+    "mtime": 1797584293.0869193,
+    "seen": 1797584500.349598,
+    "ast_hash": "5a9b19d166fcf817d6b33516baefed01",
     "semantic_hash": ""
   },
   "verify_nov.py": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "dashboard/draw.js": {
-    "mtime": 1797542383.3281848,
-    "seen": 1797582811.187822,
-    "ast_hash": "c86408ed34c24024e51dd7065f22ac66",
+    "mtime": 1797584528.902706,
+    "seen": 1797584541.198514,
+    "ast_hash": "5f570c0d681fc1ad2d505abe61aacdc8",
     "semantic_hash": ""
   },
   "dashboard/mtf_ema.js": {
@@ -489,6 +489,12 @@
     "mtime": 1797582525.9408212,
     "seen": 1797582811.187831,
     "ast_hash": "7872f167edb075e2f76fa267f8fe31d0",
+    "semantic_hash": ""
+  },
+  "methodology/Urok3_Final_Break_Fib.md": {
+    "mtime": 1797586953.0393405,
+    "seen": 1797586968.9389,
+    "ast_hash": "0e98ac54a8984e56fceb01fe4c3afe67",
     "semantic_hash": ""
   }
 }

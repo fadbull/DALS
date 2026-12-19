@@ -14,6 +14,7 @@ import struct
 import sys
 import threading
 import time
+from unittest.mock import patch
 
 import numpy as np
 
@@ -172,6 +173,163 @@ def test_minutebook_trades_and_confirm():
     assert len(bars["X"]) == 2
     b.confirm("X", np.array([[T0, 10, 12.5, 8.8, 11, 6.0]]))   # официальная минутка
     assert bars["X"][0].tolist() == [T0, 10, 12.5, 8.8, 11, 6.0] and len(bars["X"]) == 2, bars["X"]
+
+
+def candle(minute, close=10):
+    return [T0 + minute * 60_000, 10, max(10, close), min(10, close), close, 1]
+
+
+def test_closed_update_new_and_duplicate():
+    events = []
+    bars = {"X": np.array([candle(0)], float)}
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=events.append)
+    with patch("dal_live.time.time", return_value=(T0 + 60_000) / 1000):
+        book.confirm("X", np.array([candle(0)], float))
+        assert events == ["X"]
+        book.confirm("X", np.array([candle(0)], float))
+        assert events == ["X"]
+        book.confirm("X", np.array([candle(1, 12)], float))
+        assert events == ["X"]
+    with patch("dal_live.time.time", return_value=(T0 + 120_000) / 1000):
+        book.confirm("X", np.array([candle(1, 12)], float))
+        assert events == ["X", "X"]
+
+
+def test_closed_update_versions():
+    observed = []
+    bars = {"X": np.array([candle(0), candle(1)], float)}
+
+    def callback(sym):
+        with book.lock:
+            observed.append((sym, book.closed_versions.get(sym, 0), bars[sym].copy()))
+
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=callback)
+    assert book.closed_versions.get("X", 0) == 0
+    with patch("dal_live.time.time", return_value=(T0 + 60_000) / 1000):
+        book.confirm("X", np.array([candle(0)], float))
+        book.confirm("X", np.array([candle(0)], float))
+        book.confirm("X", np.array([candle(1, 11)], float))
+        assert book.closed_versions["X"] == 1
+    with patch("dal_live.time.time", return_value=(T0 + 120_000) / 1000):
+        book.confirm("X", np.array([candle(1, 11)], float))
+        book.confirm("X", np.array([candle(0, 12)], float))
+        book.confirm("X", np.array([candle(0, 12)], float))
+    assert book.closed_versions["X"] == 3
+    assert [(sym, version) for sym, version, _ in observed] == [("X", 1), ("X", 2), ("X", 3)]
+    assert observed[-1][2][0, 4] == 12
+
+
+def test_closed_update_versions_without_callback():
+    bars = {"X": np.array([candle(0)], float), "Y": np.array([candle(0)], float)}
+    book = MinuteBook(bars, threading.Lock())
+    with patch("dal_live.time.time", return_value=(T0 + 60_000) / 1000):
+        book.confirm("X", np.array([candle(0)], float))
+        book.confirm("X", np.array([candle(0)], float))
+        book.confirm("Y", np.array([candle(0)], float))
+    assert book.closed_versions == {"X": 1, "Y": 1}
+
+
+def test_closed_update_rest_open_only_and_trade_clock():
+    events = []
+    bars = {"X": np.array([candle(0), candle(1)], float)}
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=events.append)
+    with patch("dal_live.time.time", return_value=(T0 + 60_500) / 1000):
+        book.confirm("X", np.array([candle(1, 13)], float))
+        assert events == []
+        book.confirm("X", np.array([candle(0), candle(1, 11)], float))
+        assert events == ["X"]
+        book.trade("X", T0 + 180_000, 15, 1)
+        book.confirm("X", np.array([candle(0), candle(1, 12)], float))
+        assert events == ["X"]
+        assert bars["X"][1, 4] == 12
+
+
+def test_closed_update_correction_and_gap():
+    events = []
+    bars = {"X": np.array([candle(0), candle(2), candle(3)], float)}
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=events.append)
+    with patch("dal_live.time.time", return_value=(T0 + 240_000) / 1000):
+        book.confirm("X", np.array([candle(2), candle(3)], float))
+        assert events == ["X"]
+        book.confirm("X", np.array([candle(0, 11)], float))
+        assert events == ["X", "X"]
+        book.confirm("X", np.array([candle(0, 11)], float))
+        assert events == ["X", "X"]
+        book.confirm("X", np.array([candle(1)], float))
+        assert events == ["X", "X", "X"]
+        book.confirm("X", np.array([candle(1)], float))
+        assert events == ["X", "X", "X"]
+        book.confirm("X", np.array([candle(2, 12)], float))
+        assert events == ["X", "X", "X", "X"]
+        book.confirm("X", np.array([candle(2)], float))
+        assert events == ["X", "X", "X", "X", "X"]
+        assert bars["X"][:, 0].tolist() == [T0 + i * 60_000 for i in range(4)]
+
+
+def test_closed_update_empty_book_and_removed_history():
+    events = []
+    bars = {"X": np.array([])}
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=events.append)
+    with patch("dal_live.time.time", return_value=(T0 + 240_000) / 1000):
+        book.confirm("X", np.array([candle(0), candle(1), candle(2)], float))
+        assert events == ["X"]
+        book.confirm("X", np.array([candle(0), candle(2)], float))
+        assert events == ["X", "X"]
+        assert bars["X"][:, 0].tolist() == [T0, T0 + 120_000]
+
+
+def test_closed_update_callback_outside_lock():
+    lock = threading.Lock()
+    observed = []
+    bars = {"X": np.array([candle(0)], float)}
+
+    def callback(sym):
+        acquired = lock.acquire(blocking=False)
+        observed.append((sym, acquired))
+        if acquired:
+            lock.release()
+
+    book = MinuteBook(bars, lock, on_closed_update=callback)
+    with patch("dal_live.time.time", return_value=(T0 + 60_000) / 1000):
+        book.confirm("X", np.array([candle(0)], float))
+    assert observed == [("X", True)]
+
+
+def test_closed_update_concurrent_duplicates():
+    events = []
+    bars = {"X": np.array([candle(0)], float)}
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=events.append)
+    start = threading.Barrier(3)
+
+    def confirm():
+        start.wait()
+        book.confirm("X", np.array([candle(0)], float))
+
+    with patch("dal_live.time.time", return_value=(T0 + 60_000) / 1000):
+        threads = [threading.Thread(target=confirm) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        start.wait()
+        for thread in threads:
+            thread.join()
+    assert events == ["X"]
+
+
+def test_closed_update_ws_confirm_before_local_boundary():
+    events = []
+    bars = {"BTCUSDT": np.array([candle(0)], float)}
+    book = MinuteBook(bars, threading.Lock(), on_closed_update=events.append)
+    feed = LiveFeed(["BTCUSDT"], book, None, None, "http://unused", log=lambda *args: None)
+    msg = json.dumps({"topic": "kline.1.BTCUSDT", "data": [
+        {"start": T0, "open": "10", "high": "11", "low": "10", "close": "11",
+         "volume": "1", "confirm": True}]})
+    with patch("dal_live.time.time", return_value=(T0 + 59_999) / 1000):
+        feed.on_message(msg.replace('"confirm": true', '"confirm": false'))
+        assert events == []
+        feed.on_message(msg)
+        feed.on_message(msg)
+    assert events == ["BTCUSDT"]
+    assert bars["BTCUSDT"][0, 4] == 11
 
 
 def test_last_tf_bar_matches_resample():

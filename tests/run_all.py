@@ -132,6 +132,14 @@ def main():
         for l in bad:
             print("      ", l)
         fails += code != 0
+    code, out = run([os.path.join("tests", "test_dal_levels_html.py")])
+    print(f"  {'ok  ' if code == 0 else 'FAIL'} test_dal_levels_html.py")
+    if code: print(out)
+    fails += code != 0
+    code, out = run([os.path.join("tests", "test_server_scheduler.py")])
+    print(f"  {'ok  ' if code == 0 else 'FAIL'} test_server_scheduler.py")
+    if code: print(out)
+    fails += code != 0
 
     print("── 2. Регрессия против разметки трейдера")
     m = metrics()
