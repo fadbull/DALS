@@ -12,7 +12,7 @@
 - Token cost: 178,235 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `865d3e48`
+- Built from commit: `1c5fa7fa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -120,9 +120,9 @@
 4. `build_tools()` - 25 edges
 5. `refresh_markup()` - 23 edges
 6. `build_structure()` - 22 edges
-7. `pivots_33()` - 21 edges
+7. `_versioned_live_cleanup()` - 21 edges
 8. `_versioned_live_setup()` - 21 edges
-9. `_versioned_live_cleanup()` - 21 edges
+9. `pivots_33()` - 21 edges
 10. `atr()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -472,23 +472,23 @@ Cohesion: 0.50
 Nodes (4): buildSeries, drawLevels, drawOverlay, paintLabels
 
 ## Knowledge Gaps
-- **135 isolated node(s):** `Extreme vertex includes shadow in band`, `Candle step counting for main-direction 3 steps`, `POI band merging into zones (greedy by lower bound)`, `Nemotron answer: find_poi_v2`, `structure_options_drawn_or_explained` (+130 more)
+- **135 isolated node(s):** `structure_options_drawn_or_explained`, `Conservative vs aggressive stop-loss; trade journal`, `Stop-loss logic: aggressive vs conservative entry`, `coder agent (Sonnet)`, `fast-search agent (Haiku)` (+130 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 507 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DAL levels and Smart Money architecture` connect `test_live_net.py` to `Standalone DAL levels template`, `dal_tools.py`, `Движок FibDiv`, `check_poi.py`, `Zone holds until body close beyond; wick pierces allowed`, `mtf_ema.js`, `datetime`, `run_all.py`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `test()` connect `test` to `drawing_tools`, `ui_cases_positions.py`, `ui_cases_indicators.py`, `_versioned_live_cleanup`, `ui_cases_draw_edit.py`, `sys`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `MinuteBook` (e.g. with `_correction_outside_tail()` and `PublicationTests`) actually correct?**
   _`MinuteBook` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Extreme vertex includes shadow in band`, `Candle step counting for main-direction 3 steps`, `POI band merging into zones (greedy by lower bound)` to the rest of the system?**
+- **What connects `structure_options_drawn_or_explained`, `Conservative vs aggressive stop-loss; trade journal`, `Stop-loss logic: aggressive vs conservative entry` to the rest of the system?**
   _135 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `dal_poi.py` be split into smaller, more focused modules?**
   _Cohesion score 0.08232118758434548 - nodes in this community are weakly interconnected._
-- **Why does `Points of interest (yellow zones, dal_poi.py)` connect `check_poi.py` to `emit_once`, `test_live_net.py`, `numpy`, `Zone holds until body close beyond; wick pierces allowed`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `DAL levels and Smart Money architecture` connect `test_live_net.py` to `Standalone DAL levels template`, `dal_tools.py`, `Движок FibDiv`, `check_poi.py`, `Zone holds until body close beyond; wick pierces allowed`, `mtf_ema.js`, `datetime`, `run_all.py`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `PublicationTests` (e.g. with `MinuteBook` and `MarkupScheduler`) actually correct?**
   _`PublicationTests` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `test` be split into smaller, more focused modules?**

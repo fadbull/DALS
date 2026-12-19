@@ -540,9 +540,9 @@
     "semantic_hash": "d6d5cbe62b91c514810b421c4e9c0cb0"
   },
   "dashboard/draw_events.js": {
-    "mtime": 1797677667.9399514,
-    "seen": 1797682589.2665641,
-    "ast_hash": "8f353b3fa0e0bfd0791080bb8d6beeb8",
+    "mtime": 1797694876.8252697,
+    "seen": 1797697407.047043,
+    "ast_hash": "5376d5705c5d594ca2e27cd139c0d33f",
     "semantic_hash": ""
   },
   "dashboard/draw_geometry.js": {
@@ -612,10 +612,10 @@
     "semantic_hash": "e1857b830a49230b1c3e6782e53bc433"
   },
   "tests/ui_cases_positions.py": {
-    "mtime": 1797632574.3751652,
-    "seen": 1797677102.5090811,
-    "ast_hash": "5467e1b20605b444dd8aedfb14636e67",
-    "semantic_hash": "5467e1b20605b444dd8aedfb14636e67"
+    "mtime": 1797694876.8262582,
+    "seen": 1797697407.0470662,
+    "ast_hash": "bc6207350fa9b09e48c11b69cb16b29b",
+    "semantic_hash": ""
   },
   "tests/ui_test_support.py": {
     "mtime": 1797635941.4630198,

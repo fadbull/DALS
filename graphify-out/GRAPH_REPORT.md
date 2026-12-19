@@ -1,7 +1,7 @@
 # Graph Report - BTCLevels  (2026-12-19)
 
 ## Corpus Check
-- 99 files · ~170,407 words
+- 99 files · ~170,491 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .npz 21, (none) 3, .pine 2)
 - WARNING: 27 of 134 files seen (20%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 178,235 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1c5fa7fa`
+- Built from commit: `57d96183`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -480,7 +480,7 @@ Nodes (4): buildSeries, drawLevels, drawOverlay, paintLabels
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `test()` connect `test` to `drawing_tools`, `ui_cases_positions.py`, `ui_cases_indicators.py`, `_versioned_live_cleanup`, `ui_cases_draw_edit.py`, `sys`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `MinuteBook` (e.g. with `_correction_outside_tail()` and `PublicationTests`) actually correct?**
   _`MinuteBook` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `structure_options_drawn_or_explained`, `Conservative vs aggressive stop-loss; trade journal`, `Stop-loss logic: aggressive vs conservative entry` to the rest of the system?**
